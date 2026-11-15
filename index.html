@@ -4,941 +4,832 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AccountVault 🔐</title>
+    <title>AccountVault 🔐 | منصة إدارة وفحص الحسابات</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Excel & Zip Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            background: #020617;
+        :root {
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --secondary: #3b82f6;
+            --bg-dark: #030712;
         }
 
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        /* Custom Scrollbars */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #020617;
+            background: #030712;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #4c1d95;
+            background: #3b1d75;
             border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #7c3aed;
+            background: #6d28d9;
         }
 
-        .glass {
-            background: rgba(15, 10, 30, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(139, 92, 246, 0.2);
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(15, 10, 32, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(139, 92, 246, 0.18);
         }
 
-        .glass-light {
-            background: rgba(20, 15, 40, 0.6);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+        .glass-card {
+            background: rgba(18, 12, 38, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(139, 92, 246, 0.15);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .glow-purple {
-            box-shadow: 0 0 30px rgba(139, 92, 246, 0.15);
+        .glass-card:hover {
+            border-color: rgba(139, 92, 246, 0.35);
         }
 
-        .glow-cyan {
-            box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
+        .glass-input {
+            background: rgba(8, 4, 20, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.22);
+            color: #f8fafc;
+            outline: none;
+            transition: all 0.2s ease;
         }
 
+        .glass-input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+        }
+
+        /* Tab Buttons */
         .tab-btn {
-            padding: 8px 16px;
-            border-radius: 8px;
+            padding: 9px 18px;
+            border-radius: 12px;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
-            transition: all 0.2s;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             color: #94a3b8;
             background: rgba(15, 10, 30, 0.5);
             border: 1px solid rgba(139, 92, 246, 0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .tab-btn:hover {
-            color: #c4b5fd;
-            border-color: rgba(139, 92, 246, 0.4);
+            color: #e2e8f0;
+            border-color: rgba(139, 92, 246, 0.45);
+            background: rgba(124, 58, 237, 0.15);
+            transform: translateY(-1px);
         }
 
         .tab-active {
             background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
-            color: white !important;
+            color: #ffffff !important;
             border-color: transparent !important;
-            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.45);
+            transform: translateY(-1px);
         }
 
+        /* Glowing Effects & Animations */
         @keyframes pulse-glow {
-
-            0%,
-            100% {
-                box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
             }
-
             50% {
-                box-shadow: 0 0 30px rgba(139, 92, 246, 0.9), 0 0 50px rgba(124, 58, 237, 0.4);
+                box-shadow: 0 0 35px rgba(139, 92, 246, 0.65), 0 0 55px rgba(37, 99, 235, 0.35);
             }
         }
 
         .logo-box {
-            animation: pulse-glow 3s ease-in-out infinite;
-        }
-
-        @keyframes gradient-shift {
-            0% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-
-            100% {
-                background-position: 0% 50%;
-            }
+            animation: pulse-glow 3.5s ease-in-out infinite;
         }
 
         .gradient-title {
-            background: linear-gradient(135deg, #a78bfa, #60a5fa, #34d399, #a78bfa);
+            background: linear-gradient(135deg, #c084fc, #60a5fa, #34d399, #c084fc);
             background-size: 300% 300%;
-            animation: gradient-shift 4s ease infinite;
+            animation: gradient-shift 6s ease infinite;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
-        .stat-box {
-            border-radius: 12px;
-            padding: 14px 16px;
-            text-align: center;
-            min-width: 120px;
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
-        .stat-live {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.1));
-            border: 1px solid rgba(16, 185, 129, 0.3);
-        }
-
-        .stat-dead {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.1));
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .stat-bad {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(180, 83, 9, 0.1));
-            border: 1px solid rgba(245, 158, 11, 0.3);
-        }
-
-        .stat-dup {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(67, 56, 202, 0.1));
-            border: 1px solid rgba(99, 102, 241, 0.3);
-        }
-
-        .output-box-wrapper {
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid rgba(139, 92, 246, 0.25);
-            background: rgba(10, 5, 25, 0.8);
-        }
-
-        .output-header {
-            padding: 8px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(139, 92, 246, 0.15);
-        }
-
-        .output-textarea {
-            width: 100%;
-            resize: none;
-            background: transparent;
-            color: #e2e8f0;
-            padding: 10px 12px;
-            font-size: 12px;
-            font-family: 'Courier New', monospace;
-            outline: none;
-            border: none;
-            min-height: 110px;
-        }
-
-        .btn-action {
+        /* Action Button */
+        .btn-action-primary {
             background: linear-gradient(135deg, #7c3aed, #2563eb);
             color: white;
             font-weight: 700;
-            padding: 12px 32px;
-            border-radius: 10px;
-            border: none;
+            padding: 12px 36px;
+            border-radius: 12px;
             cursor: pointer;
             font-size: 15px;
-            transition: all 0.2s;
-            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 24px rgba(124, 58, 237, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
-        .btn-action:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-            box-shadow: 0 0 30px rgba(124, 58, 237, 0.6);
+        .btn-action-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(124, 58, 237, 0.65);
         }
 
-        .btn-action:disabled {
-            opacity: 0.5;
+        .btn-action-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-action-primary:disabled {
+            opacity: 0.45;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
         }
 
-        .btn-sm {
-            padding: 5px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            transition: all 0.15s;
-        }
-
-        .btn-copy {
-            background: rgba(99, 102, 241, 0.25);
-            color: #a5b4fc;
-        }
-
-        .btn-copy:hover {
-            background: rgba(99, 102, 241, 0.4);
-        }
-
-        .btn-dl {
-            background: rgba(16, 185, 129, 0.2);
-            color: #6ee7b7;
-        }
-
-        .btn-dl:hover {
-            background: rgba(16, 185, 129, 0.35);
-        }
-
-        .input-main {
-            width: 100%;
-            resize: vertical;
-            min-height: 160px;
-            background: rgba(10, 5, 25, 0.8);
-            color: #e2e8f0;
-            border: 1px solid rgba(139, 92, 246, 0.25);
-            border-radius: 10px;
-            padding: 12px;
-            font-size: 13px;
-            font-family: 'Courier New', monospace;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .input-main:focus {
-            border-color: rgba(139, 92, 246, 0.6);
-        }
-
-        .master-lock-btn {
-            background: rgba(124, 58, 237, 0.2);
-            border: 1px solid rgba(124, 58, 237, 0.4);
-            color: #c4b5fd;
-            padding: 8px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 700;
-            transition: all 0.2s;
-        }
-
-        .master-lock-btn:hover {
-            background: rgba(124, 58, 237, 0.35);
-        }
-
-
-        .lang-btn {
-            background: rgba(15, 10, 30, 0.8);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            color: #94a3b8;
+        /* Tool Buttons */
+        .btn-tool {
             padding: 7px 14px;
             border-radius: 8px;
-            cursor: pointer;
             font-size: 12px;
             font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .lang-btn:hover {
-            border-color: rgba(139, 92, 246, 0.6);
-            color: #c4b5fd;
-        }
-
-        .filter-btn {
-            padding: 8px 18px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
             cursor: pointer;
-            border: none;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
-        .filter-gmail {
-            background: rgba(66, 133, 244, 0.2);
-            border: 1px solid rgba(66, 133, 244, 0.4);
-            color: #93c5fd;
-        }
-
-        .filter-gmail:hover {
-            background: rgba(66, 133, 244, 0.35);
-        }
-
-        .filter-hotmail {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #fca5a5;
-        }
-
-        .filter-hotmail:hover {
-            background: rgba(239, 68, 68, 0.35);
-        }
-
-        .filter-yahoo {
-            background: rgba(245, 158, 11, 0.2);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #fcd34d;
-        }
-
-        .filter-yahoo:hover {
-            background: rgba(245, 158, 11, 0.35);
-        }
-
-        .filter-other {
-            background: rgba(100, 116, 139, 0.2);
-            border: 1px solid rgba(100, 116, 139, 0.35);
-            color: #cbd5e1;
-        }
-
-        .filter-other:hover {
-            background: rgba(100, 116, 139, 0.35);
-        }
-
-        .tools-section-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #a78bfa;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
-            margin-bottom: 12px;
-        }
-
-        .highlighted-key {
-            background: rgba(234, 179, 8, 0.25);
-            color: #fde047;
-            border-radius: 3px;
-            padding: 1px 4px;
-            font-weight: 700;
-            font-size: 11px;
-        }
-
-        textarea::placeholder {
-            color: rgba(148, 163, 184, 0.4);
-        }
-
-        input[type="number"] {
-            background: rgba(10, 5, 25, 0.8);
-            border: 1px solid rgba(139, 92, 246, 0.25);
-            color: #e2e8f0;
-            border-radius: 8px;
-            padding: 8px 12px;
-            outline: none;
-        }
-
-        input[type="number"]:focus {
-            border-color: rgba(139, 92, 246, 0.6);
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        .upload-label {
-            display: inline-block;
-            background: rgba(124, 58, 237, 0.15);
-            border: 1px dashed rgba(139, 92, 246, 0.4);
-            color: #a78bfa;
-            padding: 8px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .upload-label:hover {
-            background: rgba(124, 58, 237, 0.3);
-            border-color: rgba(139, 92, 246, 0.7);
-        }
-
-        .master-status-bar {
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
+        /* Stat Boxes */
+        .stat-card {
+            border-radius: 14px;
+            padding: 14px 18px;
             text-align: center;
+            min-width: 125px;
+            transition: all 0.2s ease;
         }
 
-        .hidden {
-            display: none !important;
+        .stat-card:hover {
+            transform: translateY(-2px);
         }
 
-        /* Responsive */
-        @media (max-width: 640px) {
-            .stat-box {
-                min-width: 90px;
+        .stat-live {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.08));
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .stat-dead {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(185, 28, 28, 0.08));
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .stat-bad {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(180, 83, 9, 0.08));
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .stat-dup {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(67, 56, 202, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        /* Toast Notifications */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            pointer-events: auto;
+            min-width: 280px;
+            max-width: 440px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            animation: slideInToast 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes slideInToast {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
             }
-
-            .btn-action {
-                padding: 10px 20px;
-                font-size: 14px;
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
             }
         }
     </style>
 </head>
 
-<body class="min-h-screen text-slate-100"
-    style="background: radial-gradient(ellipse at 20% 0%, rgba(76,29,149,0.25) 0%, transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(37,99,235,0.15) 0%, transparent 60%), #020617;">
+<body class="min-h-screen text-slate-100 flex flex-col justify-between"
+    style="background: radial-gradient(ellipse at 25% 0%, rgba(88,28,135,0.22) 0%, transparent 55%), radial-gradient(ellipse at 85% 100%, rgba(30,58,138,0.2) 0%, transparent 60%), #030712;">
 
     <!-- ═══════════════════════════════════════════════════════════════ HEADER -->
-    <header class="glass glow-purple sticky top-0 z-50"
-        style="border-top:none;border-left:none;border-right:none;border-bottom:1px solid rgba(139,92,246,0.25);">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4 flex-wrap">
-            <!-- Logo -->
-            <div class="logo-box flex items-center justify-center rounded-xl"
-                style="width:48px;height:48px;background:linear-gradient(135deg,#4c1d95,#1d4ed8);font-size:24px;flex-shrink:0;">
-                🔐
+    <header class="glass-panel sticky top-0 z-50 border-b border-violet-900/30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="logo-box flex items-center justify-center rounded-xl text-2xl shadow-lg shadow-violet-900/40"
+                    style="width:44px; height:44px; background:linear-gradient(135deg, #6d28d9, #2563eb);">
+                    🔐
+                </div>
+                <div>
+                    <div class="gradient-title text-2xl font-black tracking-wide leading-tight">AccountVault</div>
+                    <div class="text-slate-400 text-xs font-medium flex items-center gap-2" id="subtitle">
+                        منصة إدارة، فحص وتنسيق الحسابات
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    </div>
+                </div>
             </div>
-            <!-- Title -->
-            <div class="flex-1 min-w-0">
-                <div class="gradient-title text-2xl font-black leading-tight" style="font-size:clamp(18px,4vw,26px);">
-                    AccountVault</div>
-                <div class="text-slate-400 text-xs font-medium" id="subtitle">منصة إدارة وفحص حسابات فيسبوك</div>
-            </div>
-            <!-- Right buttons -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <button class="lang-btn" onclick="toggleLanguage()" id="langToggleBtn">EN 🌐</button>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLanguage()" id="langToggleBtn"
+                    class="glass-card hover:bg-violet-900/30 text-violet-300 px-3.5 py-1.5 rounded-lg text-xs font-bold border border-violet-700/30 transition flex items-center gap-1.5">
+                    🌐 <span>EN</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- ═══════════════════════════════════════════════════════════════ TAB BAR -->
-    <div class="max-w-7xl mx-auto px-4 mt-4">
-        <div class="glass rounded-xl p-2 overflow-x-auto">
+    <!-- ═══════════════════════════════════════════════════════════════ NAVIGATION TABS (CLEAN & STREAMLINED) -->
+    <div class="max-w-7xl mx-auto px-4 mt-4 w-full">
+        <div class="glass-panel rounded-2xl p-2 overflow-x-auto shadow-xl">
             <div class="flex gap-2 min-w-max">
-                <button class="tab-btn tab-active" onclick="switchTab('LIVE')" id="tab-LIVE" data-ar="🚀 لايف"
-                    data-en="🚀 LIVE">🚀 لايف</button>
-                <button class="tab-btn" onclick="switchTab('DUP')" id="tab-DUP" data-ar="🔄 تكرار" data-en="🔄 DUP">🔄
-                    تكرار</button>
-                <button class="tab-btn" onclick="switchTab('MASTER')" id="tab-MASTER" data-ar="🔒 ماستر"
-                    data-en="🔒 MASTER">🔒 ماستر</button>
-                <button class="tab-btn" onclick="switchTab('PASS')" id="tab-PASS" data-ar="🔑 باسورد"
-                    data-en="🔑 PASS">🔑 باسورد</button>
-                <button class="tab-btn" onclick="switchTab('EXCEL')" id="tab-EXCEL" data-ar="📊 إكسل"
-                    data-en="📊 EXCEL">📊 إكسل</button>
-                <button class="tab-btn" onclick="switchTab('SPLIT')" id="tab-SPLIT" data-ar="✂️ تقسيم"
-                    data-en="✂️ Split">✂️ تقسيم</button>
-                <button class="tab-btn" onclick="switchTab('FILTER')" id="tab-FILTER" data-ar="📧 فلتر إيميل"
-                    data-en="📧 Email Filter">📧 فلتر إيميل</button>
-                <button class="tab-btn" onclick="switchTab('TOOLS')" id="tab-TOOLS" data-ar="🔀 أدوات"
-                    data-en="🔀 Tools">🔀 أدوات</button>
-                <button class="tab-btn" onclick="switchTab('FORMAT')" id="tab-FORMAT" data-ar="📋 تنسيق"
-                    data-en="📋 Format">📋 تنسيق</button>
+                <button class="tab-btn tab-active" onclick="switchTab('FORMAT')" id="tab-FORMAT" data-ar="📋 تنسيق الحسابات" data-en="📋 Format Accounts">
+                    📋 تنسيق الحسابات
+                </button>
+                <button class="tab-btn" onclick="switchTab('LIVE')" id="tab-LIVE" data-ar="🚀 لايف (فحص حي)" data-en="🚀 LIVE Check">
+                    🚀 لايف (فحص حي)
+                </button>
+                <button class="tab-btn" onclick="switchTab('DUP')" id="tab-DUP" data-ar="🔄 إزالة التكرار" data-en="🔄 Deduplicate">
+                    🔄 إزالة التكرار
+                </button>
+                <button class="tab-btn" onclick="switchTab('PASS')" id="tab-PASS" data-ar="🔑 هندسة الباسورد" data-en="🔑 Passwords">
+                    🔑 هندسة الباسورد
+                </button>
+                <button class="tab-btn" onclick="switchTab('EXCEL')" id="tab-EXCEL" data-ar="📊 إكسل (Excel)" data-en="📊 Excel Tool">
+                    📊 إكسل (Excel)
+                </button>
+                <button class="tab-btn" onclick="switchTab('SPLIT')" id="tab-SPLIT" data-ar="✂️ تقسيم الملفات" data-en="✂️ Split Files">
+                    ✂️ تقسيم الملفات
+                </button>
             </div>
         </div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ MAIN CONTENT -->
-    <div class="max-w-7xl mx-auto px-4 mt-4 pb-10">
+    <main class="max-w-7xl mx-auto px-4 mt-4 mb-8 w-full flex-1">
 
-        <!-- ─── STAT BOXES ─── -->
-        <div class="flex gap-3 flex-wrap mb-4" id="statBoxesRow">
-            <div class="stat-box stat-live flex-1 glass-light">
-                <div class="text-green-400 text-xs font-semibold mb-1" id="labelLive">✅ لايف</div>
-                <div class="text-green-300 text-2xl font-black" id="countBoxLive">0</div>
+        <!-- ─── STAT CARDS ROW (Shown for LIVE / DUP / PASS) ─── -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 hidden" id="statBoxesRow">
+            <div class="stat-card stat-live">
+                <div class="text-emerald-400 text-xs font-bold mb-1" id="labelLive">✅ لايف</div>
+                <div class="text-emerald-300 text-2xl font-black font-mono" id="countBoxLive">0</div>
             </div>
-            <div class="stat-box stat-dead flex-1 glass-light">
-                <div class="text-red-400 text-xs font-semibold mb-1" id="labelDead">💀 ميت</div>
-                <div class="text-red-300 text-2xl font-black" id="countBoxDead">0</div>
+            <div class="stat-card stat-dead">
+                <div class="text-rose-400 text-xs font-bold mb-1" id="labelDead">💀 ميت</div>
+                <div class="text-rose-300 text-2xl font-black font-mono" id="countBoxDead">0</div>
             </div>
-            <div class="stat-box stat-bad flex-1 glass-light">
-                <div class="text-amber-400 text-xs font-semibold mb-1" id="labelBad">⚠️ كوكي خطأ</div>
-                <div class="text-amber-300 text-2xl font-black" id="countBoxBad">0</div>
+            <div class="stat-card stat-bad">
+                <div class="text-amber-400 text-xs font-bold mb-1" id="labelBad">⚠️ كوكي خطأ</div>
+                <div class="text-amber-300 text-2xl font-black font-mono" id="countBoxBad">0</div>
             </div>
-            <div class="stat-box stat-dup flex-1 glass-light">
-                <div class="text-indigo-400 text-xs font-semibold mb-1" id="labelDup">🔁 مكرر</div>
-                <div class="text-indigo-300 text-2xl font-black" id="countBoxDups">0</div>
+            <div class="stat-card stat-dup">
+                <div class="text-indigo-400 text-xs font-bold mb-1" id="labelDup">🔁 مكرر</div>
+                <div class="text-indigo-300 text-2xl font-black font-mono" id="countBoxDups">0</div>
             </div>
         </div>
 
-        <!-- ─── GLASS CARD ─── -->
-        <div class="glass glow-purple rounded-2xl p-5 mb-4">
+        <!-- ─── CENTRAL WORKSPACE CARD ─── -->
+        <div class="glass-panel rounded-2xl p-5 mb-5 shadow-2xl">
 
-            <!-- MODE LABEL -->
-            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
-                <div class="text-xs font-bold text-violet-400 tracking-widest uppercase" id="modeLabelDisplay">● LIVE
-                    MODE</div>
-                <!-- MASTER controls (shown only in MASTER tab) -->
-                <div id="masterControls" class="hidden flex items-center gap-2 flex-wrap">
-                    <label for="masterFileInput" class="upload-label">📂 <span id="masterLoadLabel">تحميل
-                            الماستر</span></label>
-                    <input type="file" id="masterFileInput" accept=".txt" onchange="loadMasterFile(event)">
-                    <button class="master-lock-btn" id="masterLockBtn" onclick="toggleMasterLock()">🔓 <span
-                            id="masterLockLabel">قفل الماستر</span></button>
+            <!-- Card Header: Mode Label & Action Toolbar -->
+            <div class="flex items-center justify-between mb-3 flex-wrap gap-2 pb-3 border-b border-violet-800/20">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-violet-500 animate-ping"></span>
+                    <span class="text-xs font-extrabold text-violet-300 tracking-wider uppercase font-mono" id="modeLabelDisplay">
+                        ● FORMAT MODE
+                    </span>
                 </div>
-                <!-- EXCEL controls -->
-                <div id="excelControls" class="hidden flex items-center gap-2 flex-wrap">
-                    <label for="excelFileInput" class="upload-label">📂 <span id="excelUploadLabel">رفع
-                            Excel</span></label>
-                    <input type="file" id="excelFileInput" accept=".xlsx,.xls" onchange="handleExcelUpload(event)">
-                </div>
-                <!-- MAIN file upload -->
-                <div id="mainFileUploadBtn" class="flex items-center gap-2">
-                    <label for="mainFileInput" class="upload-label">📂 <span id="uploadLabel">رفع ملف</span></label>
-                    <input type="file" id="mainFileInput" accept=".txt" onchange="handleMainFileUpload(event)">
-                </div>
-            </div>
 
-            <!-- MASTER STATUS BAR -->
-            <div id="masterStatusBar" class="master-status-bar hidden mb-3"></div>
+                <!-- Input Actions Toolbar -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Line count badge -->
+                    <span id="inputStatsBadge" class="text-xs font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/40">
+                        0 سطر
+                    </span>
 
-            <!-- MAIN TEXTAREA (shared, hidden in TOOLS and FILTER) -->
-            <textarea id="rawInput" class="input-main mb-3" rows="7"
-                placeholder="الصق قائمة الحسابات هنا... (uid|pass|cookies أو روابط فيسبوك)"></textarea>
+                    <!-- Dedicated Facebook URLs Cleaner Button -->
+                    <button type="button" onclick="removeFacebookUrlsFromInput()"
+                        class="btn-tool bg-amber-900/30 hover:bg-amber-900/60 text-amber-300 border border-amber-600/40 font-bold"
+                        title="حذف روابط فيسبوك والـ ID بالكامل من القائمة">
+                        🧹 <span id="btnCleanFbLabel">حذف روابط FB</span>
+                    </button>
 
-            <!-- PASS OPTIONS -->
-            <div id="passOptions" class="hidden mb-3 glass-light rounded-xl p-3">
-                <div class="text-xs font-bold text-violet-400 mb-2" id="passOptsLabel">⚙️ خيارات هندسة الباسورد</div>
-                <div class="flex flex-wrap gap-3 text-sm">
-                    <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-                        <input type="checkbox" id="passReverse" class="accent-violet-500"> <span id="passRevLabel">عكس
-                            الباسورد</span>
+                    <!-- Paste button -->
+                    <button type="button" onclick="pasteFromClipboard()" class="btn-tool bg-violet-900/30 hover:bg-violet-900/60 text-violet-300 border border-violet-700/30">
+                        📋 <span id="btnPasteLabel">لصق</span>
+                    </button>
+
+                    <!-- Upload file -->
+                    <label for="mainFileInput" class="btn-tool bg-violet-900/30 hover:bg-violet-900/60 text-violet-300 border border-violet-700/30 cursor-pointer">
+                        📂 <span id="uploadLabel">رفع ملف</span>
+                        <input type="file" id="mainFileInput" accept=".txt,.csv" class="hidden" onchange="handleMainFileUpload(event)">
                     </label>
-                    <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-                        <input type="checkbox" id="passCapitalize" class="accent-violet-500"> <span
-                            id="passCapLabel">أول حرف كبير</span>
-                    </label>
-                    <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-                        <input type="checkbox" id="passDob" class="accent-violet-500"> <span id="passDobLabel">استخراج
-                            DOB</span>
-                    </label>
-                    <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-                        <input type="checkbox" id="passAddNums" class="accent-violet-500"> <span
-                            id="passNumsLabel">إضافة أرقام (1234)</span>
-                    </label>
-                </div>
-            </div>
 
-            <!-- SPLIT OPTIONS -->
-            <div id="splitOptions" class="hidden mb-3 glass-light rounded-xl p-3">
-                <div class="text-xs font-bold text-violet-400 mb-2" id="splitOptsLabel">⚙️ خيارات التقسيم</div>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <label class="text-slate-300 text-sm" id="splitLinesLabel">سطر لكل ملف:</label>
-                    <input type="number" id="splitLinesPerFile" value="100" min="10" max="10000" style="width:120px;">
-                </div>
-            </div>
+                    <!-- Clear input -->
+                    <button type="button" onclick="clearInput()" class="btn-tool bg-rose-900/20 hover:bg-rose-900/40 text-rose-300 border border-rose-800/30">
+                        🗑️ <span id="btnClearLabel">مسح</span>
+                    </button>
 
-            <!-- ACTION BUTTON -->
-            <div class="flex justify-center" id="actionBtnWrapper">
-                <button class="btn-action" id="actionBtn" onclick="handleAction()">
-                    🚀 بدء الفحص الحي
-                </button>
-            </div>
-
-            <!-- TOOLS BUTTONS (shown instead of action btn in TOOLS tab) -->
-            <div id="toolsButtons" class="hidden">
-                <!-- Shuffle/Sort -->
-                <div class="tools-section-title" id="toolsShuffleTitle">🔀 خلط وترتيب القائمة</div>
-                <div class="flex gap-2 flex-wrap mb-4">
-                    <button class="btn-action" style="padding:9px 20px;font-size:13px;" onclick="shuffleList()">🔀 <span
-                            id="btnShuffleLabel">خلط عشوائي</span></button>
-                    <button class="btn-action"
-                        style="padding:9px 20px;font-size:13px;background:linear-gradient(135deg,#059669,#0d9488);"
-                        onclick="sortList(false)">📶 <span id="btnSortAscLabel">ترتيب تصاعدي</span></button>
-                    <button class="btn-action"
-                        style="padding:9px 20px;font-size:13px;background:linear-gradient(135deg,#dc2626,#9333ea);"
-                        onclick="sortList(true)">📶 <span id="btnSortDescLabel">تنازلي</span></button>
-                </div>
-                <!-- 2FA -->
-                <div class="tools-section-title" id="tools2faTitle">🔐 استخراج مفاتيح 2FA</div>
-                <div class="flex gap-2 flex-wrap">
-                    <button class="btn-action"
-                        style="padding:9px 20px;font-size:13px;background:linear-gradient(135deg,#b45309,#d97706);"
-                        onclick="extract2FA()">🔑 <span id="btn2faLabel">استخراج 2FA</span></button>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- ─── FILTER BUTTONS (only for FILTER tab) ─── -->
-        <div id="filterBtnsRow" class="hidden glass rounded-2xl p-4 mb-4">
-            <div class="text-xs font-bold text-violet-400 mb-3" id="filterQuickLabel">⚡ فلتر سريع</div>
-            <div class="flex gap-2 flex-wrap mb-3">
-                <button class="filter-btn filter-gmail" onclick="runFilter('gmail')">🔵 Gmail</button>
-                <button class="filter-btn filter-hotmail" onclick="runFilter('hotmail')">🔴 Hotmail/Outlook</button>
-                <button class="filter-btn filter-yahoo" onclick="runFilter('yahoo')">🟡 Yahoo</button>
-                <button class="filter-btn filter-other" onclick="runFilter('other')">⚪ <span
-                        id="filterOtherLabel">أخرى</span></button>
-            </div>
-            <button class="btn-action" onclick="runFilterAll()">📧 <span id="btnFilterAllLabel">فلتر
-                    الكل</span></button>
-        </div>
-
-        <!-- ─── OUTPUT BOXES ─── -->
-        <!-- Standard 4-box layout (LIVE / DUP / MASTER / PASS) -->
-        <div id="standardOutputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-            <!-- Live / Result 1 -->
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-green-400 text-xs font-bold" id="outLabel1">✅ حسابات لايف</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputLive')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputLive','live.txt')">💾</button>
+                    <!-- Excel Upload control (shown in EXCEL mode) -->
+                    <div id="excelControls" class="hidden flex items-center gap-2">
+                        <label for="excelFileInput" class="btn-tool bg-emerald-900/30 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-700/40 cursor-pointer">
+                            📊 <span id="excelUploadLabel">رفع Excel</span>
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)">
+                        </label>
                     </div>
                 </div>
-                <textarea id="outputLive" class="output-textarea" readonly
-                    placeholder="النتائج الحية هنا..."></textarea>
             </div>
-            <!-- Dead / Result 2 -->
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-red-400 text-xs font-bold" id="outLabel2">💀 حسابات ميتة</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputDead')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputDead','dead.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputDead" class="output-textarea" readonly
-                    placeholder="الحسابات الميتة هنا..."></textarea>
-            </div>
-            <!-- Bad / Result 3 -->
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-amber-400 text-xs font-bold" id="outLabel3">⚠️ كوكي خطأ</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputBad')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputBad','bad.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputBad" class="output-textarea" readonly
-                    placeholder="الكوكيز الخاطئة هنا..."></textarea>
-            </div>
-            <!-- Dups / Result 4 -->
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-indigo-400 text-xs font-bold" id="outLabel4">🔁 مكررات</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputDups')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputDups','dups.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputDups" class="output-textarea" readonly placeholder="المكررات هنا..."></textarea>
-            </div>
-        </div>
 
-        <!-- EXCEL OUTPUT (single wide box) -->
-        <div id="excelOutput" class="hidden output-box-wrapper mb-4">
-            <div class="output-header">
-                <span class="text-cyan-400 text-xs font-bold" id="excelOutLabel">📊 نتيجة التحويل</span>
-                <div class="flex gap-1">
-                    <button class="btn-sm btn-copy" onclick="copyBox('outputExcel')">📋</button>
-                    <button class="btn-sm btn-dl" onclick="downloadTxt('outputExcel','converted.txt')">💾 TXT</button>
-                    <button class="btn-sm" style="background:rgba(5,150,105,0.25);color:#6ee7b7;"
-                        onclick="exportCurrentToExcel()">📊 Excel</button>
-                </div>
-            </div>
-            <textarea id="outputExcel" class="output-textarea" readonly style="min-height:200px;"
-                placeholder="نتيجة التحويل هنا..."></textarea>
-        </div>
+            <!-- MAIN TEXTAREA -->
+            <textarea id="rawInput" class="glass-input w-full rounded-xl p-3.5 text-xs font-mono leading-relaxed resize-y min-h-[160px] text-left"
+                dir="ltr" oninput="updateInputStats()"
+                placeholder="الصق قائمة الحسابات هنا... (مثال: email|pass|key أو email:pass:key أو روابط فيسبوك)"></textarea>
 
-        <!-- SPLIT OUTPUT -->
-        <div id="splitOutput" class="hidden mb-4">
-            <div class="output-box-wrapper mb-3">
-                <div class="output-header">
-                    <span class="text-violet-400 text-xs font-bold" id="splitPreviewLabel">👁️ معاينة الجزء الأول</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputSplitPreview')">📋</button>
-                    </div>
-                </div>
-                <textarea id="outputSplitPreview" class="output-textarea" readonly style="min-height:150px;"
-                    placeholder="معاينة الجزء الأول هنا..."></textarea>
-            </div>
-            <div id="splitStats" class="text-center text-cyan-400 text-sm font-bold py-2"></div>
-            <div class="flex justify-center gap-3 flex-wrap mt-2">
-                <button class="btn-action" style="padding:9px 24px;font-size:13px;" id="splitDownloadBtn"
-                    onclick="downloadSplitZip()" disabled>📦 <span id="splitDlLabel">تحميل ZIP</span></button>
-            </div>
-        </div>
+            <!-- ═════════ MODE CONFIGURATION PANELS ═════════ -->
 
-        <!-- FILTER OUTPUT (4 boxes) -->
-        <div id="filterOutput" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-blue-400 text-xs font-bold">🔵 Gmail (<span id="gmailCount">0</span>)</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputGmail')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputGmail','gmail.txt')">💾</button>
-                    </div>
+            <!-- 1. FORMAT OPTIONS (Tab: FORMAT) -->
+            <div id="formatOptions" class="mt-3 p-4 glass-card rounded-xl border border-violet-700/30 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-violet-800/20">
+                    <span class="text-xs font-bold text-violet-400 flex items-center gap-1.5" id="formatOptsTitle">
+                        ⚙️ إعدادات التنسيق المتقدم
+                    </span>
+                    <span class="text-[11px] text-slate-400">تحديث فوري تلقائي عند التعديل</span>
                 </div>
-                <textarea id="outputGmail" class="output-textarea" readonly placeholder="@gmail.com ..."></textarea>
-            </div>
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-red-400 text-xs font-bold">🔴 Hotmail/Outlook (<span
-                            id="hotmailCount">0</span>)</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputHotmail')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputHotmail','hotmail.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputHotmail" class="output-textarea" readonly
-                    placeholder="@hotmail / @outlook ..."></textarea>
-            </div>
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-yellow-400 text-xs font-bold">🟡 Yahoo (<span id="yahooCount">0</span>)</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputYahoo')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputYahoo','yahoo.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputYahoo" class="output-textarea" readonly placeholder="@yahoo ..."></textarea>
-            </div>
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-slate-400 text-xs font-bold">⚪ <span id="filterOtherOutLabel">أخرى</span> (<span
-                            id="otherCount">0</span>)</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputOther')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputOther','other.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputOther" class="output-textarea" readonly placeholder="إيميلات أخرى..."></textarea>
-            </div>
-        </div>
 
-        <!-- TOOLS OUTPUT -->
-        <div id="toolsOutput" class="hidden mb-4">
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-violet-400 text-xs font-bold" id="toolsOutLabel">📋 النتيجة</span>
-                    <div class="flex gap-1">
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputTools')">📋</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputTools','result.txt')">💾</button>
-                    </div>
-                </div>
-                <textarea id="outputTools" class="output-textarea" readonly style="min-height:200px;"
-                    placeholder="النتيجة هنا..."></textarea>
-            </div>
-        </div>
-
-        <!-- FORMAT OUTPUT -->
-        <div id="formatOutput" class="hidden mb-4">
-            <!-- Options bar -->
-            <div class="glass-light rounded-xl p-4 mb-3">
-                <div class="text-xs font-bold text-violet-400 mb-3" id="formatOptsTitle">⚙️ إعدادات التنسيق</div>
-                <div class="flex flex-wrap gap-4 mb-3 text-sm text-slate-300">
-                    <!-- Field order -->
+                <!-- Primary Row: Style & Unified Password -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Format Style Selector -->
                     <div>
-                        <div class="text-xs text-violet-300 mb-1" id="formatFieldOrderLabel">ترتيب الحقول في السطر:
-                        </div>
-                        <select id="formatFieldOrder"
-                            class="bg-slate-900 border border-violet-700/40 text-slate-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-violet-500">
-                            <option value="uid|pass|key" id="fOpt1">UID | كلمة السر | المفتاح</option>
-                            <option value="uid|key|pass" id="fOpt2">UID | المفتاح | كلمة السر</option>
-                            <option value="uid|pass" id="fOpt3">UID | كلمة السر (بدون مفتاح)</option>
-                            <option value="uid|key" id="fOpt4">UID | المفتاح فقط</option>
+                        <label class="block text-xs font-bold text-violet-300 mb-1" id="formatStyleLabel">
+                            نمط التنسيق المطلوب:
+                        </label>
+                        <select id="formatStyle" onchange="runAccountFormatter()"
+                            class="w-full glass-input rounded-lg px-3 py-2 text-xs font-semibold text-slate-200">
+                            <option value="cards" id="fStyleCards" selected>📋 بطاقات منسقة (📧 Email / 🔒 Password / 🔑 Key)</option>
+                            <option value="single_line" id="fStyleSingle">🔗 سطر واحد بفواصل (UID|Password|Key)</option>
                         </select>
                     </div>
-                    <!-- Separator -->
+
+                    <!-- Highlighted Unified Password Box -->
+                    <div class="p-3 rounded-lg bg-amber-950/25 border border-amber-500/30">
+                        <label class="block text-xs font-extrabold text-amber-300 mb-1 flex items-center gap-1" id="fLblUnifiedPass">
+                            <span>🔐</span> <span>باسورد موحد (في حالة الباسورد موحد):</span>
+                        </label>
+                        <input type="text" id="formatUnifiedPass" placeholder="اكتب الباسورد الموحد هنا إن وجد..." oninput="runAccountFormatter()"
+                            class="w-full glass-input rounded-md px-3 py-1.5 text-xs font-mono text-amber-200 border-amber-500/40 focus:border-amber-400">
+                        <div class="mt-2 flex items-center gap-2">
+                            <input type="checkbox" id="formatApplyUnifiedToAll" onchange="runAccountFormatter()" class="accent-amber-500 cursor-pointer">
+                            <label for="formatApplyUnifiedToAll" class="text-[11px] text-slate-300 cursor-pointer" id="formatApplyUnifiedLabel">
+                                تطبيق الباسورد الموحد على جميع الحسابات حتى لو وُجد باسورد بالسطر
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Row: Order, Separator & Divider -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <!-- Field Order -->
                     <div>
-                        <div class="text-xs text-violet-300 mb-1" id="formatSepLabel">الفاصل:</div>
-                        <select id="formatSeparator"
-                            class="bg-slate-900 border border-violet-700/40 text-slate-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-violet-500">
+                        <label class="block text-violet-300 mb-1" id="formatFieldOrderLabel">ترتيب الحقول في الإدخال:</label>
+                        <select id="formatFieldOrder" onchange="runAccountFormatter()" class="w-full glass-input rounded-lg px-2.5 py-1.5 text-xs">
+                            <option value="uid|pass|key" id="fOpt1">UID / Email | كلمة السر | المفتاح</option>
+                            <option value="uid|key|pass" id="fOpt2">UID / Email | المفتاح | كلمة السر</option>
+                            <option value="uid|pass" id="fOpt3">UID / Email | كلمة السر (بدون مفتاح)</option>
+                            <option value="uid|key" id="fOpt4">UID / Email | المفتاح فقط</option>
+                        </select>
+                    </div>
+
+                    <!-- Separator for single line -->
+                    <div>
+                        <label class="block text-violet-300 mb-1" id="formatSepLabel">فاصل السطر الواحد:</label>
+                        <select id="formatSeparator" onchange="runAccountFormatter()" class="w-full glass-input rounded-lg px-2.5 py-1.5 text-xs">
                             <option value="|">خط عمودي |</option>
                             <option value=":">نقطتان :</option>
                             <option value=";">فاصلة منقوطة ;</option>
                             <option value=",">فاصلة ,</option>
-                            <option value="	">Tab</option>
+                            <option value="&#9;">مسافة Tab</option>
                         </select>
                     </div>
-                    <!-- Account label toggle -->
-                    <label class="flex items-center gap-2 cursor-pointer self-end pb-1">
-                        <input type="checkbox" id="formatShowNum" checked class="accent-violet-500">
-                        <span id="formatShowNumLabel">إظهار رقم الحساب</span>
-                    </label>
+
+                    <!-- Divider between accounts -->
+                    <div>
+                        <label class="block text-violet-300 mb-1" id="formatDividerLabel">الفاصل بين الحسابات المنسقة:</label>
+                        <select id="formatDivider" onchange="runAccountFormatter()" class="w-full glass-input rounded-lg px-2.5 py-1.5 text-xs">
+                            <option value="blank_lines" id="fDivBlank" selected>سطر فارغ (بدون خطوط)</option>
+                            <option value="line" id="fDivLine">خط فاصل (──────────)</option>
+                            <option value="dash" id="fDivDash">خط متقطع (----------)</option>
+                        </select>
+                    </div>
                 </div>
-                <!-- Label customization -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div>
-                        <div class="text-violet-300 mb-1" id="fLblEmail">تسمية الإيميل/UID:</div>
-                        <input type="text" id="formatLabelEmail" value="📧 Email"
-                            class="w-full bg-slate-900 border border-violet-700/30 text-slate-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500 text-xs">
+
+                <!-- Auto Clean FB Links Toggle & Custom Labels -->
+                <div class="pt-3 border-t border-violet-800/20 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <!-- Auto Clean FB links checkbox -->
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-amber-300 font-bold">
+                            <input type="checkbox" id="formatAutoCleanFb" checked onchange="runAccountFormatter()" class="accent-amber-500 cursor-pointer">
+                            <span id="formatAutoCleanFbLabel">🧹 تنظيف وحذف روابط فيسبوك والـ ID بالكامل</span>
+                        </label>
+
+                        <!-- Show number checkbox -->
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                            <input type="checkbox" id="formatShowNum" onchange="runAccountFormatter()" class="accent-violet-500 cursor-pointer">
+                            <span id="formatShowNumLabel">إظهار رقم الحساب (Account #)</span>
+                        </label>
                     </div>
-                    <div>
-                        <div class="text-violet-300 mb-1" id="fLblPass">تسمية الباسورد:</div>
-                        <input type="text" id="formatLabelPass" value="🔒 Password"
-                            class="w-full bg-slate-900 border border-violet-700/30 text-slate-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500 text-xs">
-                    </div>
-                    <div>
-                        <div class="text-violet-300 mb-1" id="fLblKey">تسمية المفتاح:</div>
-                        <input type="text" id="formatLabelKey" value="🔑 Key"
-                            class="w-full bg-slate-900 border border-violet-700/30 text-slate-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500 text-xs">
-                    </div>
-                    <div>
-                        <div class="text-violet-300 mb-1" id="fLblAccount">تسمية الحساب:</div>
-                        <input type="text" id="formatLabelAccount" value="Account"
-                            class="w-full bg-slate-900 border border-violet-700/30 text-slate-200 rounded-lg px-2 py-1.5 outline-none focus:border-violet-500 text-xs">
+
+                    <!-- Labels Row -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <div>
+                            <span class="text-[11px] text-violet-300 block mb-1" id="fLblEmail">الإيميل / UID:</span>
+                            <input type="text" id="formatLabelEmail" value="📧 Email" oninput="runAccountFormatter()"
+                                class="w-full glass-input rounded-lg px-2 py-1 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-violet-300 block mb-1" id="fLblPass">كلمة المرور:</span>
+                            <input type="text" id="formatLabelPass" value="🔒 Password" oninput="runAccountFormatter()"
+                                class="w-full glass-input rounded-lg px-2 py-1 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-violet-300 block mb-1" id="fLblKey">مفتاح 2FA:</span>
+                            <input type="text" id="formatLabelKey" value="🔑 Key" oninput="runAccountFormatter()"
+                                class="w-full glass-input rounded-lg px-2 py-1 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-violet-300 block mb-1" id="fLblAccount">عنوان الحساب:</span>
+                            <input type="text" id="formatLabelAccount" value="Account" oninput="runAccountFormatter()"
+                                class="w-full glass-input rounded-lg px-2 py-1 text-xs text-slate-200">
+                        </div>
                     </div>
                 </div>
             </div>
-            <!-- Output -->
-            <div class="output-box-wrapper">
-                <div class="output-header">
-                    <span class="text-violet-400 text-xs font-bold" id="formatOutLabel">📋 النتيجة المنسقة</span>
-                    <div class="flex gap-1 items-center">
-                        <span id="formatCountBadge" class="text-slate-500 text-xs mr-2"></span>
-                        <button class="btn-sm btn-copy" onclick="copyBox('outputFormat')">📋 نسخ</button>
-                        <button class="btn-sm btn-dl" onclick="downloadTxt('outputFormat','formatted_accounts.txt')">💾
-                            تحميل</button>
-                    </div>
+
+            <!-- 2. PASS OPTIONS (Tab: PASS) -->
+            <div id="passOptions" class="hidden mt-3 p-4 glass-card rounded-xl border border-violet-700/30 space-y-3">
+                <div class="text-xs font-bold text-violet-400" id="passOptsLabel">⚙️ خيارات هندسة وتوليد الباسورد</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-300 text-xs">
+                        <input type="checkbox" id="passReverse" class="accent-violet-500"> <span id="passRevLabel">عكس الباسورد</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-300 text-xs">
+                        <input type="checkbox" id="passCapitalize" class="accent-violet-500"> <span id="passCapLabel">أول حرف كبير</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-300 text-xs">
+                        <input type="checkbox" id="passDob" class="accent-violet-500"> <span id="passDobLabel">استخراج DOB</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-300 text-xs">
+                        <input type="checkbox" id="passAddNums" class="accent-violet-500"> <span id="passNumsLabel">إضافة أرقام (1234)</span>
+                    </label>
                 </div>
-                <textarea id="outputFormat" class="output-textarea" readonly
-                    style="min-height:320px; font-family:'Cairo',sans-serif; font-size:13px; line-height:1.7;"
-                    placeholder="النتيجة المنسقة ستظهر هنا..."></textarea>
+                <div class="pt-2 border-t border-violet-800/20 flex items-center gap-3 flex-wrap">
+                    <label class="text-amber-300 text-xs font-bold flex items-center gap-1.5" id="passUnifiedLabel">
+                        <span>🔐</span> <span>باسورد موحد (في حالة الباسورد موحد):</span>
+                    </label>
+                    <input type="text" id="passUnifiedInput" placeholder="أدخل الباسورد الموحد للتطبيق..."
+                        class="glass-input rounded-lg px-3 py-1.5 text-xs font-mono text-amber-200 flex-1 min-w-[200px] border-amber-500/40">
+                </div>
+            </div>
+
+            <!-- 3. SPLIT OPTIONS (Tab: SPLIT) -->
+            <div id="splitOptions" class="hidden mt-3 p-4 glass-card rounded-xl border border-violet-700/30">
+                <div class="text-xs font-bold text-violet-400 mb-2" id="splitOptsLabel">⚙️ خيارات تقسيم القائمة</div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <label class="text-slate-300 text-xs" id="splitLinesLabel">عدد الأسطر لكل ملف:</label>
+                    <input type="number" id="splitLinesPerFile" value="100" min="10" max="50000" class="glass-input rounded-lg px-3 py-1.5 text-xs w-32 font-mono">
+                </div>
+            </div>
+
+            <!-- Primary Execution Button -->
+            <div class="mt-4 flex justify-center" id="actionBtnWrapper">
+                <button class="btn-action-primary" id="actionBtn" onclick="handleAction()">
+                    📋 تنسيق الحسابات
+                </button>
             </div>
         </div>
 
-    </div><!-- /main content -->
+        <!-- ═══════════════════════════════════════════════════════════════ OUTPUT DISPLAYS -->
+
+        <!-- 1. FORMAT OUTPUT (Single spacious card for the formatted accounts) -->
+        <div id="formatOutput" class="mb-4">
+            <div class="glass-panel rounded-2xl overflow-hidden shadow-2xl border border-violet-700/30">
+                <div class="p-3 bg-slate-900/80 border-b border-violet-900/30 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-violet-400 text-xs font-extrabold" id="formatOutLabel">📋 النتيجة المنسقة</span>
+                        <span id="formatCountBadge" class="text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-700/30 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-tool bg-violet-900/30 hover:bg-violet-900/60 text-violet-200 border border-violet-700/40 text-xs" onclick="copyBox('outputFormat')">
+                            📋 <span id="btnCopyAllLabel">نسخ الكل</span>
+                        </button>
+                        <button class="btn-tool bg-emerald-900/30 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/40 text-xs" onclick="downloadTxt('outputFormat','formatted_accounts.txt')">
+                            💾 <span id="btnDownloadTxtLabel">تحميل TXT</span>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="outputFormat" class="w-full p-4 bg-slate-950/90 text-slate-200 text-xs font-mono leading-relaxed outline-none min-h-[320px] resize-y text-left"
+                    dir="ltr" readonly placeholder="النتيجة المنسقة ستظهر هنا فور الضغط على زر التنسيق..."></textarea>
+            </div>
+        </div>
+
+        <!-- 2. STANDARD 4-BOX OUTPUT (LIVE / DUP / PASS) -->
+        <div id="standardOutputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <!-- Box 1: Live / Unique / Engineered -->
+            <div class="glass-panel rounded-xl overflow-hidden border border-emerald-700/30">
+                <div class="p-2.5 bg-slate-900/80 border-b border-emerald-900/30 flex items-center justify-between">
+                    <span class="text-emerald-400 text-xs font-bold" id="outLabel1">✅ حسابات لايف</span>
+                    <div class="flex gap-1.5">
+                        <button class="btn-tool bg-emerald-900/20 hover:bg-emerald-900/50 text-emerald-300 text-xs px-2 py-1" onclick="copyBox('outputLive')">📋</button>
+                        <button class="btn-tool bg-emerald-900/20 hover:bg-emerald-900/50 text-emerald-300 text-xs px-2 py-1" onclick="downloadTxt('outputLive','live.txt')">💾</button>
+                    </div>
+                </div>
+                <textarea id="outputLive" class="w-full p-3 bg-slate-950/80 text-emerald-200 text-xs font-mono min-h-[140px] resize-y outline-none text-left" dir="ltr" readonly placeholder="النتائج الحية هنا..."></textarea>
+            </div>
+
+            <!-- Box 2: Dead / Duplicates / Original -->
+            <div class="glass-panel rounded-xl overflow-hidden border border-rose-700/30">
+                <div class="p-2.5 bg-slate-900/80 border-b border-rose-900/30 flex items-center justify-between">
+                    <span class="text-rose-400 text-xs font-bold" id="outLabel2">💀 حسابات ميتة</span>
+                    <div class="flex gap-1.5">
+                        <button class="btn-tool bg-rose-900/20 hover:bg-rose-900/50 text-rose-300 text-xs px-2 py-1" onclick="copyBox('outputDead')">📋</button>
+                        <button class="btn-tool bg-rose-900/20 hover:bg-rose-900/50 text-rose-300 text-xs px-2 py-1" onclick="downloadTxt('outputDead','dead.txt')">💾</button>
+                    </div>
+                </div>
+                <textarea id="outputDead" class="w-full p-3 bg-slate-950/80 text-rose-200 text-xs font-mono min-h-[140px] resize-y outline-none text-left" dir="ltr" readonly placeholder="الحسابات الميتة هنا..."></textarea>
+            </div>
+
+            <!-- Box 3: Bad Cookie / No UID / DOB -->
+            <div class="glass-panel rounded-xl overflow-hidden border border-amber-700/30">
+                <div class="p-2.5 bg-slate-900/80 border-b border-amber-900/30 flex items-center justify-between">
+                    <span class="text-amber-400 text-xs font-bold" id="outLabel3">⚠️ كوكي خطأ</span>
+                    <div class="flex gap-1.5">
+                        <button class="btn-tool bg-amber-900/20 hover:bg-amber-900/50 text-amber-300 text-xs px-2 py-1" onclick="copyBox('outputBad')">📋</button>
+                        <button class="btn-tool bg-amber-900/20 hover:bg-amber-900/50 text-amber-300 text-xs px-2 py-1" onclick="downloadTxt('outputBad','bad.txt')">💾</button>
+                    </div>
+                </div>
+                <textarea id="outputBad" class="w-full p-3 bg-slate-950/80 text-amber-200 text-xs font-mono min-h-[140px] resize-y outline-none text-left" dir="ltr" readonly placeholder="الكوكيز الخاطئة هنا..."></textarea>
+            </div>
+
+            <!-- Box 4: Duplicates / All Results -->
+            <div class="glass-panel rounded-xl overflow-hidden border border-indigo-700/30">
+                <div class="p-2.5 bg-slate-900/80 border-b border-indigo-900/30 flex items-center justify-between">
+                    <span class="text-indigo-400 text-xs font-bold" id="outLabel4">🔁 مكررات</span>
+                    <div class="flex gap-1.5">
+                        <button class="btn-tool bg-indigo-900/20 hover:bg-indigo-900/50 text-indigo-300 text-xs px-2 py-1" onclick="copyBox('outputDups')">📋</button>
+                        <button class="btn-tool bg-indigo-900/20 hover:bg-indigo-900/50 text-indigo-300 text-xs px-2 py-1" onclick="downloadTxt('outputDups','dups.txt')">💾</button>
+                    </div>
+                </div>
+                <textarea id="outputDups" class="w-full p-3 bg-slate-950/80 text-indigo-200 text-xs font-mono min-h-[140px] resize-y outline-none text-left" dir="ltr" readonly placeholder="المكررات هنا..."></textarea>
+            </div>
+        </div>
+
+        <!-- 3. EXCEL OUTPUT -->
+        <div id="excelOutput" class="hidden glass-panel rounded-2xl overflow-hidden shadow-2xl mb-4 border border-cyan-700/30">
+            <div class="p-3 bg-slate-900/80 border-b border-cyan-900/30 flex items-center justify-between flex-wrap gap-2">
+                <span class="text-cyan-400 text-xs font-bold" id="excelOutLabel">📊 نتيجة التحويل</span>
+                <div class="flex gap-2">
+                    <button class="btn-tool bg-cyan-900/20 hover:bg-cyan-900/50 text-cyan-300 text-xs" onclick="copyBox('outputExcel')">📋 نسخ</button>
+                    <button class="btn-tool bg-emerald-900/20 hover:bg-emerald-900/50 text-emerald-300 text-xs" onclick="downloadTxt('outputExcel','converted.txt')">💾 TXT</button>
+                    <button class="btn-tool bg-teal-900/30 hover:bg-teal-900/60 text-teal-300 text-xs border border-teal-700/40" onclick="exportCurrentToExcel()">📊 تصدير Excel</button>
+                </div>
+            </div>
+            <textarea id="outputExcel" class="w-full p-3 bg-slate-950/90 text-cyan-200 text-xs font-mono min-h-[220px] resize-y outline-none text-left" dir="ltr" readonly placeholder="نتيجة التحويل ستظهر هنا..."></textarea>
+        </div>
+
+        <!-- 4. SPLIT OUTPUT -->
+        <div id="splitOutput" class="hidden glass-panel rounded-2xl p-4 shadow-2xl mb-4 border border-violet-700/30">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-violet-400 text-xs font-bold" id="splitPreviewLabel">👁️ معاينة الجزء الأول</span>
+                <button class="btn-tool bg-violet-900/20 hover:bg-violet-900/50 text-violet-300 text-xs" onclick="copyBox('outputSplitPreview')">📋 نسخ المعاينة</button>
+            </div>
+            <textarea id="outputSplitPreview" class="w-full p-3 bg-slate-950/90 text-slate-200 text-xs font-mono min-h-[160px] resize-y outline-none rounded-xl text-left border border-violet-800/20" dir="ltr" readonly placeholder="معاينة الجزء الأول ستظهر هنا..."></textarea>
+            <div id="splitStats" class="text-center text-cyan-400 text-xs font-bold py-3"></div>
+            <div class="flex justify-center mt-1">
+                <button class="btn-action-primary text-xs py-2.5 px-6" id="splitDownloadBtn" onclick="downloadSplitZip()" disabled>
+                    📦 <span id="splitDlLabel">تحميل جميع الأجزاء (ZIP)</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
 
     <!-- ═══════════════════════════════════════════════════════════════ FOOTER -->
-    <footer class="text-center text-slate-600 text-xs py-4">
-        AccountVault 🔐
+    <footer class="text-center text-slate-500 text-xs py-4 border-t border-violet-950/30 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between flex-wrap gap-2">
+            <span>AccountVault 🔐 • أداة إدارة، فحص وتنسيق الحسابات</span>
+            <span class="text-slate-600 font-mono text-[11px]">v3.0 • Clean & Fast</span>
+        </div>
     </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════ TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer"></div>
 
     <!-- ═══════════════════════════════════════════════════════════════ SCRIPTS -->
     <script>
         // ═══════════════════════════════════════════════════════════════
-        // DICTIONARY
+        // DICTIONARY (BILINGUAL)
         // ═══════════════════════════════════════════════════════════════
         const DICTIONARY = {
             ar: {
-                subtitle: "منصة إدارة وفحص حسابات فيسبوك",
-                emptyAlert: "الرجاء لصق قائمة أولاً!",
-                checking: "⏳ جارٍ الفحص...",
-                tabLive: "🚀 لايف",
-                tabDup: "🔄 تكرار",
-                tabMaster: "🔒 ماستر",
-                tabPass: "🔑 باسورد",
-                tabExcel: "📊 إكسل",
-                tabSplit: "✂️ تقسيم",
-                tabFilter: "📧 فلتر إيميل",
-                tabTools: "🔀 أدوات",
+                subtitle: "منصة إدارة، فحص وتنسيق الحسابات",
+                emptyAlert: "الرجاء لصق قائمة الحسابات أولاً!",
+                checking: "⏳ جارٍ الفحص الحي...",
+                tabLive: "🚀 لايف (فحص حي)",
+                tabDup: "🔄 إزالة التكرار",
+                tabPass: "🔑 هندسة الباسورد",
+                tabExcel: "📊 إكسل (Excel)",
+                tabSplit: "✂️ تقسيم الملفات",
+                tabFormat: "📋 تنسيق الحسابات",
                 btnLive: "🚀 بدء الفحص الحي",
                 btnDup: "🔄 إزالة التكرار",
-                btnMaster: "🔒 مقارنة بالماستر",
-                btnPass: "🔑 معالجة الباسورد",
+                btnPass: "🔑 معالجة وهندسة الباسورد",
                 btnExcelToTxt: "📊 تحويل Excel ← TXT",
                 btnTxtToExcel: "📊 تحويل TXT → Excel",
                 btnSplit: "✂️ تقسيم وتحميل الملفات",
-                btnFilterAll: "📧 فلتر الكل",
-                modeLabel: { LIVE: "● LIVE MODE", DUP: "● DUP MODE", MASTER: "● MASTER MODE", PASS: "● PASS MODE", EXCEL: "● EXCEL MODE", SPLIT: "● SPLIT MODE", FILTER: "● FILTER MODE", TOOLS: "● TOOLS MODE" },
-                labelLive: "✅ لايف", labelDead: "💀 ميت", labelBad: "⚠️ كوكي خطأ", labelDup: "🔁 مكرر",
-                outLabel1: "✅ حسابات لايف", outLabel2: "💀 حسابات ميتة", outLabel3: "⚠️ كوكي خطأ", outLabel4: "🔁 مكررات",
-                masterLoadLabel: "تحميل الماستر",
-                masterLockLabel: "قفل الماستر",
-                masterUnlockLabel: "فتح الماستر",
+                btnFormat: "📋 تنسيق الحسابات",
+                btnCleanFbLabel: "حذف روابط FB",
+                btnPasteLabel: "لصق",
                 uploadLabel: "رفع ملف",
+                btnClearLabel: "مسح",
+                btnCopyAllLabel: "نسخ الكل",
+                btnDownloadTxtLabel: "تحميل TXT",
+                modeLabel: {
+                    FORMAT: "● FORMAT MODE",
+                    LIVE: "● LIVE MODE",
+                    DUP: "● DUP MODE",
+                    PASS: "● PASS MODE",
+                    EXCEL: "● EXCEL MODE",
+                    SPLIT: "● SPLIT MODE"
+                },
+                labelLive: "✅ لايف",
+                labelDead: "💀 ميت",
+                labelBad: "⚠️ كوكي خطأ",
+                labelDup: "🔁 مكرر",
+                outLabel1: "✅ حسابات لايف",
+                outLabel2: "💀 حسابات ميتة",
+                outLabel3: "⚠️ كوكي خطأ",
+                outLabel4: "🔁 مكررات",
                 excelUploadLabel: "رفع Excel",
                 excelOutLabel: "📊 نتيجة التحويل",
-                passOptsLabel: "⚙️ خيارات هندسة الباسورد",
+                passOptsLabel: "⚙️ خيارات هندسة وتوليد الباسورد",
                 passRevLabel: "عكس الباسورد",
                 passCapLabel: "أول حرف كبير",
                 passDobLabel: "استخراج DOB",
                 passNumsLabel: "إضافة أرقام (1234)",
-                splitOptsLabel: "⚙️ خيارات التقسيم",
-                splitLinesLabel: "سطر لكل ملف:",
+                splitOptsLabel: "⚙️ خيارات تقسيم القائمة",
+                splitLinesLabel: "عدد الأسطر لكل ملف:",
                 splitPreviewLabel: "👁️ معاينة الجزء الأول",
-                splitDlLabel: "تحميل ZIP",
-                filterQuickLabel: "⚡ فلتر سريع",
-                filterOtherLabel: "أخرى",
-                filterOtherOutLabel: "أخرى",
-                btnFilterAllLabel: "فلتر الكل",
-                toolsShuffleTitle: "🔀 خلط وترتيب القائمة",
-                tools2faTitle: "🔐 استخراج مفاتيح 2FA",
-                btnShuffleLabel: "خلط عشوائي",
-                btnSortAscLabel: "ترتيب تصاعدي",
-                btnSortDescLabel: "تنازلي",
-                btn2faLabel: "استخراج 2FA",
-                toolsOutLabel: "📋 النتيجة",
+                splitDlLabel: "تحميل جميع الأجزاء (ZIP)",
+                formatOptsTitle: "⚙️ إعدادات التنسيق المتقدم",
+                formatStyleLabel: "نمط التنسيق المطلوب:",
+                formatStyleCards: "📋 بطاقات منسقة (📧 Email / 🔒 Password / 🔑 Key)",
+                formatStyleSingle: "🔗 سطر واحد بفواصل (UID|Password|Key)",
+                formatFieldOrderLabel: "ترتيب الحقول في الإدخال:",
+                formatSepLabel: "فاصل السطر الواحد:",
+                formatDividerLabel: "الفاصل بين الحسابات المنسقة:",
+                formatDividerBlank: "سطر فارغ (بدون خطوط)",
+                formatDividerLine: "خط فاصل (──────────)",
+                formatDividerDash: "خط متقطع (----------)",
+                formatAutoCleanFbLabel: "🧹 تنظيف وحذف روابط فيسبوك والـ ID بالكامل",
+                formatShowNumLabel: "إظهار رقم الحساب (Account #)",
+                fLblEmail: "الإيميل / UID:",
+                fLblPass: "كلمة المرور:",
+                fLblKey: "مفتاح 2FA:",
+                fLblAccount: "عنوان الحساب:",
+                fLblUnifiedPass: "باسورد موحد (في حالة الباسورد موحد):",
+                formatApplyUnifiedLabel: "تطبيق الباسورد الموحد على جميع الحسابات حتى لو وُجد باسورد بالسطر",
+                passUnifiedLabel: "باسورد موحد (في حالة الباسورد موحد):",
+                formatOutLabel: "📋 النتيجة المنسقة"
             },
             en: {
-                subtitle: "Facebook Account Management & Checking Platform",
-                emptyAlert: "Please paste a list first!",
-                checking: "⏳ Checking...",
-                tabLive: "🚀 LIVE",
-                tabDup: "🔄 DUP",
-                tabMaster: "🔒 MASTER",
-                tabPass: "🔑 PASS",
-                tabExcel: "📊 EXCEL",
-                tabSplit: "✂️ Split",
-                tabFilter: "📧 Email Filter",
-                tabTools: "🔀 Tools",
+                subtitle: "Account Management, Checking & Formatting Suite",
+                emptyAlert: "Please paste your account list first!",
+                checking: "⏳ Checking accounts...",
+                tabLive: "🚀 LIVE Check",
+                tabDup: "🔄 Deduplicate",
+                tabPass: "🔑 Passwords",
+                tabExcel: "📊 Excel Tool",
+                tabSplit: "✂️ Split Files",
+                tabFormat: "📋 Format Accounts",
                 btnLive: "🚀 Start Live Check",
-                btnDup: "🔄 Remove Duplicates",
-                btnMaster: "🔒 Compare to Master",
+                btnDup: "🔄 Deduplicate List",
                 btnPass: "🔑 Process Passwords",
                 btnExcelToTxt: "📊 Convert Excel ← TXT",
                 btnTxtToExcel: "📊 Convert TXT → Excel",
                 btnSplit: "✂️ Split & Download",
-                btnFilterAll: "📧 Filter All",
-                modeLabel: { LIVE: "● LIVE MODE", DUP: "● DUP MODE", MASTER: "● MASTER MODE", PASS: "● PASS MODE", EXCEL: "● EXCEL MODE", SPLIT: "● SPLIT MODE", FILTER: "● FILTER MODE", TOOLS: "● TOOLS MODE" },
-                labelLive: "✅ Live", labelDead: "💀 Dead", labelBad: "⚠️ Bad Cookie", labelDup: "🔁 Duplicates",
-                outLabel1: "✅ Live Accounts", outLabel2: "💀 Dead Accounts", outLabel3: "⚠️ Bad Cookies", outLabel4: "🔁 Duplicates",
-                masterLoadLabel: "Load Master",
-                masterLockLabel: "Lock Master",
-                masterUnlockLabel: "Unlock Master",
+                btnFormat: "📋 Format Accounts",
+                btnCleanFbLabel: "Clean FB Links",
+                btnPasteLabel: "Paste",
                 uploadLabel: "Upload File",
+                btnClearLabel: "Clear",
+                btnCopyAllLabel: "Copy All",
+                btnDownloadTxtLabel: "Download TXT",
+                modeLabel: {
+                    FORMAT: "● FORMAT MODE",
+                    LIVE: "● LIVE MODE",
+                    DUP: "● DUP MODE",
+                    PASS: "● PASS MODE",
+                    EXCEL: "● EXCEL MODE",
+                    SPLIT: "● SPLIT MODE"
+                },
+                labelLive: "✅ Live",
+                labelDead: "💀 Dead",
+                labelBad: "⚠️ Bad Cookie",
+                labelDup: "🔁 Duplicates",
+                outLabel1: "✅ Live Accounts",
+                outLabel2: "💀 Dead Accounts",
+                outLabel3: "⚠️ Bad Cookies",
+                outLabel4: "🔁 Duplicates",
                 excelUploadLabel: "Upload Excel",
                 excelOutLabel: "📊 Conversion Result",
-                passOptsLabel: "⚙️ Password Engineering Options",
-                passRevLabel: "Reverse Password",
-                passCapLabel: "Capitalize First",
+                passOptsLabel: "⚙️ Password Engineering",
+                passRevLabel: "Reverse",
+                passCapLabel: "Capitalize",
                 passDobLabel: "Extract DOB",
-                passNumsLabel: "Add Numbers (1234)",
+                passNumsLabel: "Append (1234)",
                 splitOptsLabel: "⚙️ Split Options",
                 splitLinesLabel: "Lines per file:",
-                splitPreviewLabel: "👁️ First Part Preview",
-                splitDlLabel: "Download ZIP",
-                filterQuickLabel: "⚡ Quick Filter",
-                filterOtherLabel: "Others",
-                filterOtherOutLabel: "Others",
-                btnFilterAllLabel: "Filter All",
-                toolsShuffleTitle: "🔀 Shuffle & Sort List",
-                tools2faTitle: "🔐 2FA Key Extractor",
-                btnShuffleLabel: "Shuffle Random",
-                btnSortAscLabel: "Sort Ascending",
-                btnSortDescLabel: "Descending",
-                btn2faLabel: "Extract 2FA",
-                toolsOutLabel: "📋 Result",
+                splitPreviewLabel: "👁️ Preview First Part",
+                splitDlLabel: "Download All (ZIP)",
+                formatOptsTitle: "⚙️ Advanced Format Settings",
+                formatStyleLabel: "Target Format Style:",
+                formatStyleCards: "📋 Formatted Cards (📧 Email / 🔒 Password / 🔑 Key)",
+                formatStyleSingle: "🔗 Single Line with Delimiter (UID|Password|Key)",
+                formatFieldOrderLabel: "Input Field Order:",
+                formatSepLabel: "Single Line Delimiter:",
+                formatDividerLabel: "Account Divider:",
+                formatDividerBlank: "Blank Line (No Lines)",
+                formatDividerLine: "Solid Line (──────────)",
+                formatDividerDash: "Dashed Line (----------)",
+                formatAutoCleanFbLabel: "🧹 Automatically remove FB links & IDs completely",
+                formatShowNumLabel: "Show Account Number (Account #)",
+                fLblEmail: "Email / UID:",
+                fLblPass: "Password:",
+                fLblKey: "2FA Key:",
+                fLblAccount: "Account Title:",
+                fLblUnifiedPass: "Unified Password (if unified):",
+                formatApplyUnifiedLabel: "Apply unified password to all accounts even if pass exists",
+                passUnifiedLabel: "Unified Password (if unified):",
+                formatOutLabel: "📋 Formatted Result"
             }
         };
 
@@ -946,45 +837,200 @@
         // STATE
         // ═══════════════════════════════════════════════════════════════
         let currentLang = 'ar';
-        let currentTab = 'LIVE';
-        let masterList = new Set();
-        let masterLocked = false;
+        let currentTab = 'FORMAT';
         let splitChunks = [];
         let inputElem = null;
 
         // ═══════════════════════════════════════════════════════════════
-        // INIT
+        // TOAST NOTIFICATIONS (PRO UX)
+        // ═══════════════════════════════════════════════════════════════
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg glass-panel text-white';
+
+            let icon = 'ℹ️';
+            let borderClass = 'border-violet-500/50 text-violet-200';
+
+            if (type === 'success') {
+                icon = '✅';
+                borderClass = 'border-emerald-500/50 bg-emerald-950/80 text-emerald-200';
+            } else if (type === 'error') {
+                icon = '❌';
+                borderClass = 'border-rose-500/50 bg-rose-950/80 text-rose-200';
+            } else if (type === 'warning') {
+                icon = '⚠️';
+                borderClass = 'border-amber-500/50 bg-amber-950/80 text-amber-200';
+            }
+
+            toast.classList.add(...borderClass.split(' '));
+            toast.innerHTML = `<span class="text-base">${icon}</span> <span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast && toast.style) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px) scale(0.95)';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 3000);
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // INITIALIZATION
         // ═══════════════════════════════════════════════════════════════
         document.addEventListener('DOMContentLoaded', () => {
             inputElem = document.getElementById('rawInput');
-            // restore master from localStorage
-            const saved = localStorage.getItem('masterList');
-            if (saved) {
-                try {
-                    const arr = JSON.parse(saved);
-                    masterList = new Set(arr);
-                    updateMasterStatusBar();
-                } catch (e) { }
-            }
-            setAppMode('LIVE');
+            setAppMode('FORMAT');
             applyLang();
+            updateInputStats();
         });
 
         // ═══════════════════════════════════════════════════════════════
-        // LANGUAGE
+        // INPUT COUNTER & HELPERS
+        // ═══════════════════════════════════════════════════════════════
+        function updateInputStats() {
+            const el = inputElem || document.getElementById('rawInput');
+            const badge = document.getElementById('inputStatsBadge');
+            if (!el || !badge) return;
+
+            const text = el.value.trim();
+            const lines = text ? text.split('\n').filter(Boolean).length : 0;
+            badge.textContent = currentLang === 'ar' ? `${lines.toLocaleString()} سطر` : `${lines.toLocaleString()} lines`;
+        }
+
+        function clearInput() {
+            const el = inputElem || document.getElementById('rawInput');
+            if (!el) return;
+            el.value = '';
+            updateInputStats();
+            showToast(currentLang === 'ar' ? 'تم تفريغ صندوق الإدخال' : 'Input cleared', 'info');
+        }
+
+        async function pasteFromClipboard() {
+            const el = inputElem || document.getElementById('rawInput');
+            if (!el) return;
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    el.value = text;
+                    updateInputStats();
+                    showToast(currentLang === 'ar' ? 'تم اللصق من الحافظة بنجاح' : 'Pasted from clipboard', 'success');
+                    if (currentTab === 'FORMAT') runAccountFormatter();
+                }
+            } catch (err) {
+                showToast(currentLang === 'ar' ? 'يرجى لصق النص يدوياً' : 'Please paste manually', 'warning');
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // FACEBOOK URLS & IDS CLEANER (STRIPS FB LINKS & LINK IDS COMPLETELY)
+        // ═══════════════════════════════════════════════════════════════
+        function cleanFacebookUrlsFromText(text) {
+            if (!text) return { cleanedText: '', count: 0 };
+            let count = 0;
+            const lines = text.split('\n');
+            const cleanedLines = lines.map(line => {
+                let l = line.trim();
+                if (!l) return '';
+
+                const fbUrlRegex = /(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)?facebook\.com[^\s|:;,\t]*/gi;
+                const matches = l.match(fbUrlRegex);
+                const extractedUids = [];
+
+                if (matches) {
+                    count += matches.length;
+                    matches.forEach(m => {
+                        const uidMatch = m.match(/(?:id=|profile\.php\?id=|\/people\/[^\/]+\/|\/)([0-9]{4,20})/i);
+                        if (uidMatch && uidMatch[1] !== '1' && uidMatch[1] !== '4') {
+                            extractedUids.push(uidMatch[1]);
+                        }
+                    });
+                }
+
+                // 1. Completely remove all Facebook URLs (including the ID parameter inside the URL)
+                l = l.replace(/(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)?facebook\.com[^\s|:;,\t]*/gi, '');
+
+                // 2. Remove any standalone token/part matching the ID that was inside the FB URL
+                extractedUids.forEach(uid => {
+                    const uidRegex = new RegExp('(?:^|[|:;,\\t\\s])' + uid + '(?=[|:;,\\t\\s]|$)', 'g');
+                    l = l.replace(uidRegex, '');
+                });
+
+                // 3. If line has an email AND a standalone Facebook UID (4-20 digits), remove that UID!
+                const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(l);
+                if (hasEmail) {
+                    let delim = '|';
+                    if (l.includes('|')) delim = '|';
+                    else if (l.includes('\t')) delim = '\t';
+                    else if (l.includes(';')) delim = ';';
+                    else if (l.includes(':')) delim = ':';
+                    else if (l.includes(',')) delim = ',';
+
+                    const parts = l.split(delim).map(p => p.trim());
+                    if (parts.length > 2) {
+                        const filtered = parts.filter(p => !/^\d{4,20}$/.test(p));
+                        if (filtered.length >= 2) {
+                            l = filtered.join(delim);
+                        }
+                    }
+                }
+
+                // Clean duplicate or edge delimiters
+                l = l.replace(/([|:;,\t]){2,}/g, '$1').replace(/^[|:;,\t]+|[|:;,\t]+$/g, '').trim();
+                return l;
+            });
+
+            return {
+                cleanedText: cleanedLines.filter(Boolean).join('\n'),
+                count
+            };
+        }
+
+        function removeFacebookUrlsFromInput() {
+            const el = inputElem || document.getElementById('rawInput');
+            const raw = el ? el.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
+            const { cleanedText, count } = cleanFacebookUrlsFromText(raw);
+            el.value = cleanedText;
+            updateInputStats();
+
+            if (count > 0) {
+                showToast(
+                    currentLang === 'ar'
+                        ? `تم تنظيف وحذف ${count} رابط فيسبوك والـ ID بالكامل! 🧹`
+                        : `Cleaned and removed ${count} Facebook links and their IDs! 🧹`,
+                    'success'
+                );
+                if (currentTab === 'FORMAT') runAccountFormatter();
+            } else {
+                showToast(
+                    currentLang === 'ar'
+                        ? 'لم يتم العثور على أي روابط فيسبوك في القائمة'
+                        : 'No Facebook links found in the list',
+                    'info'
+                );
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // LANGUAGE SWITCHER
         // ═══════════════════════════════════════════════════════════════
         function toggleLanguage() {
             currentLang = currentLang === 'ar' ? 'en' : 'ar';
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-            document.getElementById('langToggleBtn').textContent = currentLang === 'ar' ? 'EN 🌐' : 'AR 🌐';
+            document.getElementById('langToggleBtn').innerHTML = currentLang === 'ar' ? '🌐 <span>EN</span>' : '🌐 <span>AR</span>';
             applyLang();
             setAppMode(currentTab);
         }
 
         function applyLang() {
             const D = DICTIONARY[currentLang];
-            document.getElementById('subtitle').textContent = D.subtitle;
+            document.getElementById('subtitle').innerHTML = `${D.subtitle} <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>`;
             document.getElementById('labelLive').textContent = D.labelLive;
             document.getElementById('labelDead').textContent = D.labelDead;
             document.getElementById('labelBad').textContent = D.labelBad;
@@ -993,9 +1039,12 @@
             document.getElementById('outLabel2').textContent = D.outLabel2;
             document.getElementById('outLabel3').textContent = D.outLabel3;
             document.getElementById('outLabel4').textContent = D.outLabel4;
-            document.getElementById('masterLoadLabel').textContent = D.masterLoadLabel;
-            document.getElementById('masterLockLabel').textContent = masterLocked ? D.masterUnlockLabel : D.masterLockLabel;
+            document.getElementById('btnCleanFbLabel').textContent = D.btnCleanFbLabel;
+            document.getElementById('btnPasteLabel').textContent = D.btnPasteLabel;
             document.getElementById('uploadLabel').textContent = D.uploadLabel;
+            document.getElementById('btnClearLabel').textContent = D.btnClearLabel;
+            document.getElementById('btnCopyAllLabel').textContent = D.btnCopyAllLabel;
+            document.getElementById('btnDownloadTxtLabel').textContent = D.btnDownloadTxtLabel;
             document.getElementById('excelUploadLabel').textContent = D.excelUploadLabel;
             document.getElementById('excelOutLabel').textContent = D.excelOutLabel;
             document.getElementById('passOptsLabel').textContent = D.passOptsLabel;
@@ -1007,22 +1056,33 @@
             document.getElementById('splitLinesLabel').textContent = D.splitLinesLabel;
             document.getElementById('splitPreviewLabel').textContent = D.splitPreviewLabel;
             document.getElementById('splitDlLabel').textContent = D.splitDlLabel;
-            document.getElementById('filterQuickLabel').textContent = D.filterQuickLabel;
-            document.getElementById('filterOtherLabel').textContent = D.filterOtherLabel;
-            document.getElementById('filterOtherOutLabel').textContent = D.filterOtherOutLabel;
-            document.getElementById('btnFilterAllLabel').textContent = D.btnFilterAllLabel;
-            document.getElementById('toolsShuffleTitle').textContent = D.toolsShuffleTitle;
-            document.getElementById('tools2faTitle').textContent = D.tools2faTitle;
-            document.getElementById('btnShuffleLabel').textContent = D.btnShuffleLabel;
-            document.getElementById('btnSortAscLabel').textContent = D.btnSortAscLabel;
-            document.getElementById('btnSortDescLabel').textContent = D.btnSortDescLabel;
-            document.getElementById('btn2faLabel').textContent = D.btn2faLabel;
-            document.getElementById('toolsOutLabel').textContent = D.toolsOutLabel;
-            // tabs
+
+            if (document.getElementById('formatOptsTitle')) document.getElementById('formatOptsTitle').textContent = D.formatOptsTitle;
+            if (document.getElementById('formatStyleLabel')) document.getElementById('formatStyleLabel').textContent = D.formatStyleLabel;
+            if (document.getElementById('fStyleCards')) document.getElementById('fStyleCards').textContent = D.formatStyleCards;
+            if (document.getElementById('fStyleSingle')) document.getElementById('fStyleSingle').textContent = D.formatStyleSingle;
+            if (document.getElementById('formatFieldOrderLabel')) document.getElementById('formatFieldOrderLabel').textContent = D.formatFieldOrderLabel;
+            if (document.getElementById('formatSepLabel')) document.getElementById('formatSepLabel').textContent = D.formatSepLabel;
+            if (document.getElementById('formatDividerLabel')) document.getElementById('formatDividerLabel').textContent = D.formatDividerLabel;
+            if (document.getElementById('fDivBlank')) document.getElementById('fDivBlank').textContent = D.formatDividerBlank;
+            if (document.getElementById('fDivLine')) document.getElementById('fDivLine').textContent = D.formatDividerLine;
+            if (document.getElementById('fDivDash')) document.getElementById('fDivDash').textContent = D.formatDividerDash;
+            if (document.getElementById('formatAutoCleanFbLabel')) document.getElementById('formatAutoCleanFbLabel').textContent = D.formatAutoCleanFbLabel;
+            if (document.getElementById('formatShowNumLabel')) document.getElementById('formatShowNumLabel').textContent = D.formatShowNumLabel;
+            if (document.getElementById('fLblEmail')) document.getElementById('fLblEmail').textContent = D.fLblEmail;
+            if (document.getElementById('fLblPass')) document.getElementById('fLblPass').textContent = D.fLblPass;
+            if (document.getElementById('fLblKey')) document.getElementById('fLblKey').textContent = D.fLblKey;
+            if (document.getElementById('fLblAccount')) document.getElementById('fLblAccount').textContent = D.fLblAccount;
+            if (document.getElementById('fLblUnifiedPass')) document.getElementById('fLblUnifiedPass').innerHTML = `<span>🔐</span> <span>${D.fLblUnifiedPass}</span>`;
+            if (document.getElementById('formatApplyUnifiedLabel')) document.getElementById('formatApplyUnifiedLabel').textContent = D.formatApplyUnifiedLabel;
+            if (document.getElementById('passUnifiedLabel')) document.getElementById('passUnifiedLabel').innerHTML = `<span>🔐</span> <span>${D.passUnifiedLabel}</span>`;
+            if (document.getElementById('formatOutLabel')) document.getElementById('formatOutLabel').textContent = D.formatOutLabel;
+
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 const key = currentLang === 'ar' ? btn.dataset.ar : btn.dataset.en;
                 if (key) btn.textContent = key;
             });
+            updateInputStats();
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -1032,7 +1092,6 @@
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
             const tabEl = document.getElementById('tab-' + mode);
             if (tabEl) tabEl.classList.add('tab-active');
-            currentTab = mode;
             setAppMode(mode);
         }
 
@@ -1040,39 +1099,42 @@
             const D = DICTIONARY[currentLang];
             currentTab = mode;
 
-            // Mode label
             document.getElementById('modeLabelDisplay').textContent = D.modeLabel[mode] || '● MODE';
 
-            // Hide/show rawInput
-            const rawInputEl = document.getElementById('rawInput');
-            rawInputEl.style.display = (mode === 'TOOLS') ? 'none' : '';
+            const rawInputEl = inputElem || document.getElementById('rawInput');
+            rawInputEl.style.display = '';
 
-            // Hide all optional panels first
-            document.getElementById('masterControls').classList.add('hidden');
+            // Hide all sub-panels
             document.getElementById('excelControls').classList.add('hidden');
-            document.getElementById('mainFileUploadBtn').classList.remove('hidden');
-            document.getElementById('masterStatusBar').classList.add('hidden');
+            document.getElementById('formatOptions').classList.add('hidden');
             document.getElementById('passOptions').classList.add('hidden');
             document.getElementById('splitOptions').classList.add('hidden');
             document.getElementById('actionBtnWrapper').classList.remove('hidden');
-            document.getElementById('toolsButtons').classList.add('hidden');
 
-            // Hide all outputs
-            document.getElementById('standardOutputs').classList.remove('hidden');
+            // Hide all output views
+            document.getElementById('formatOutput').classList.add('hidden');
+            document.getElementById('standardOutputs').classList.add('hidden');
             document.getElementById('excelOutput').classList.add('hidden');
             document.getElementById('splitOutput').classList.add('hidden');
-            document.getElementById('filterOutput').classList.add('hidden');
-            document.getElementById('filterBtnsRow').classList.add('hidden');
-            document.getElementById('toolsOutput').classList.add('hidden');
 
-            // Stat boxes visibility
-            document.getElementById('statBoxesRow').classList.remove('hidden');
+            // Stat boxes visibility (only for check/dedup modes)
+            const showStats = ['LIVE', 'DUP', 'PASS'].includes(mode);
+            document.getElementById('statBoxesRow').classList.toggle('hidden', !showStats);
 
             const btn = document.getElementById('actionBtn');
             btn.disabled = false;
 
-            if (mode === 'LIVE') {
+            if (mode === 'FORMAT') {
+                btn.innerHTML = D.btnFormat;
+                document.getElementById('formatOptions').classList.remove('hidden');
+                document.getElementById('formatOutput').classList.remove('hidden');
+                rawInputEl.placeholder = currentLang === 'ar'
+                    ? "الصق قائمة الحسابات هنا... (مثال: email|pass|key أو email:pass:key أو روابط فيسبوك)"
+                    : "Paste account list here... (e.g. email|pass|key or Facebook links)";
+            }
+            else if (mode === 'LIVE') {
                 btn.innerHTML = D.btnLive;
+                document.getElementById('standardOutputs').classList.remove('hidden');
                 document.getElementById('outLabel1').textContent = D.outLabel1;
                 document.getElementById('outLabel2').textContent = D.outLabel2;
                 document.getElementById('outLabel3').textContent = D.outLabel3;
@@ -1081,27 +1143,17 @@
             }
             else if (mode === 'DUP') {
                 btn.innerHTML = D.btnDup;
+                document.getElementById('standardOutputs').classList.remove('hidden');
                 document.getElementById('outLabel1').textContent = currentLang === 'ar' ? "✅ حسابات فريدة" : "✅ Unique Accounts";
-                document.getElementById('outLabel2').textContent = currentLang === 'ar' ? "🔁 مكررة (مرئية بفريدة)" : "🔁 Duplicates";
+                document.getElementById('outLabel2').textContent = currentLang === 'ar' ? "🔁 مكررة" : "🔁 Duplicates";
                 document.getElementById('outLabel3').textContent = currentLang === 'ar' ? "⚠️ UID فارغ" : "⚠️ No UID";
                 document.getElementById('outLabel4').textContent = D.outLabel4;
                 rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمة تريد إزالة التكرار منها..." : "Paste list to deduplicate...";
             }
-            else if (mode === 'MASTER') {
-                btn.innerHTML = D.btnMaster;
-                document.getElementById('masterControls').classList.remove('hidden');
-                document.getElementById('masterStatusBar').classList.remove('hidden');
-                document.getElementById('mainFileUploadBtn').classList.add('hidden');
-                document.getElementById('outLabel1').textContent = currentLang === 'ar' ? "✅ جديد (غير موجود في الماستر)" : "✅ New (not in master)";
-                document.getElementById('outLabel2').textContent = currentLang === 'ar' ? "🔒 موجود في الماستر" : "🔒 In Master";
-                document.getElementById('outLabel3').textContent = currentLang === 'ar' ? "⚠️ UID فارغ" : "⚠️ No UID";
-                document.getElementById('outLabel4').textContent = D.outLabel4;
-                rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمة المقارنة..." : "Paste list to compare against master...";
-                updateMasterStatusBar();
-            }
             else if (mode === 'PASS') {
                 btn.innerHTML = D.btnPass;
                 document.getElementById('passOptions').classList.remove('hidden');
+                document.getElementById('standardOutputs').classList.remove('hidden');
                 document.getElementById('outLabel1').textContent = currentLang === 'ar' ? "🔑 باسوردات مهندسة" : "🔑 Engineered Passwords";
                 document.getElementById('outLabel2').textContent = currentLang === 'ar' ? "📋 uid|pass أصلي" : "📋 uid|pass original";
                 document.getElementById('outLabel3').textContent = currentLang === 'ar' ? "📅 uid|DOB" : "📅 uid|DOB";
@@ -1109,56 +1161,291 @@
                 rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمة uid|pass هنا..." : "Paste uid|pass list here...";
             }
             else if (mode === 'EXCEL') {
-                document.getElementById('standardOutputs').classList.add('hidden');
-                document.getElementById('excelOutput').classList.remove('hidden');
-                document.getElementById('statBoxesRow').classList.add('hidden');
                 document.getElementById('excelControls').classList.remove('hidden');
-                document.getElementById('mainFileUploadBtn').classList.add('hidden');
+                document.getElementById('excelOutput').classList.remove('hidden');
                 btn.innerHTML = D.btnTxtToExcel;
-                rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمة TXT هنا للتحويل..." : "Paste TXT list here to convert...";
+                rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمة TXT هنا للتحويل إلى Excel..." : "Paste TXT list here to convert to Excel...";
             }
             else if (mode === 'SPLIT') {
-                document.getElementById('standardOutputs').classList.add('hidden');
-                document.getElementById('splitOutput').classList.remove('hidden');
                 document.getElementById('splitOptions').classList.remove('hidden');
-                document.getElementById('statBoxesRow').classList.add('hidden');
+                document.getElementById('splitOutput').classList.remove('hidden');
                 btn.innerHTML = D.btnSplit;
                 rawInputEl.placeholder = currentLang === 'ar' ? "الصق القائمة هنا لتقسيمها..." : "Paste list here to split...";
-            }
-            else if (mode === 'FILTER') {
-                document.getElementById('standardOutputs').classList.add('hidden');
-                document.getElementById('filterOutput').classList.remove('hidden');
-                document.getElementById('filterBtnsRow').classList.remove('hidden');
-                document.getElementById('actionBtnWrapper').classList.add('hidden');
-                document.getElementById('statBoxesRow').classList.add('hidden');
-                rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمة الإيميلات هنا..." : "Paste email list here...";
-            }
-            else if (mode === 'TOOLS') {
-                document.getElementById('standardOutputs').classList.add('hidden');
-                document.getElementById('toolsOutput').classList.remove('hidden');
-                document.getElementById('actionBtnWrapper').classList.add('hidden');
-                document.getElementById('toolsButtons').classList.remove('hidden');
-                document.getElementById('statBoxesRow').classList.add('hidden');
-                // Show textarea for tools (re-enable it since we hide it)
-                rawInputEl.style.display = '';
-                rawInputEl.placeholder = currentLang === 'ar' ? "الصق قائمتك هنا..." : "Paste your list here...";
             }
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // HANDLE ACTION BUTTON
+        // DISPATCHER
         // ═══════════════════════════════════════════════════════════════
         function handleAction() {
-            if (currentTab === 'LIVE') startLiveCheck();
+            if (currentTab === 'FORMAT') runAccountFormatter();
+            else if (currentTab === 'LIVE') startLiveCheck();
             else if (currentTab === 'DUP') runOfflineDeduplication();
-            else if (currentTab === 'MASTER') runMasterComparison();
             else if (currentTab === 'PASS') processPasswords();
             else if (currentTab === 'EXCEL') exportTxtToExcelSheet();
             else if (currentTab === 'SPLIT') runSplitter();
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // CORE FB LOGIC — PRESERVED EXACTLY
+        // ACCOUNT FORMATTER
+        // ═══════════════════════════════════════════════════════════════
+        function isLikely2FAKey(str) {
+            if (!str) return false;
+            const clean = str.trim();
+            const noSpaces = clean.replace(/\s+/g, '');
+            if ((noSpaces.length === 16 || noSpaces.length === 24 || noSpaces.length === 32) && /^[A-Za-z0-9]+$/.test(noSpaces)) {
+                if (/^\d+$/.test(noSpaces)) return false;
+                return true;
+            }
+            return false;
+        }
+
+        function extractCleanIdentifier(str) {
+            if (!str) return '';
+            let clean = str.trim();
+            // If it's a facebook link or contains facebook.com, strip it completely!
+            if (/facebook\.com/i.test(clean) || /profile\.php/i.test(clean)) {
+                return '';
+            }
+            return clean;
+        }
+
+        function parseAccountsFromText(raw, unifiedPass, forceUnified, autoCleanFb) {
+            const accounts = [];
+            let textToParse = raw.trim();
+            if (!textToParse) return accounts;
+
+            if (autoCleanFb) {
+                textToParse = cleanFacebookUrlsFromText(textToParse).cleanedText;
+            }
+
+            const hasLabels = /(?:📧|Email|UID|User|Account|🔒|Pass|🔑|Key|2FA)\s*[:=]/i.test(textToParse);
+
+            if (hasLabels) {
+                const lines = textToParse.split('\n');
+                let current = null;
+
+                for (let l of lines) {
+                    const line = l.trim();
+                    if (!line) continue;
+
+                    const isEmailLine = /(?:(?:📧\s*)?Email|User|UID|Account|البريد|الإيميل)\s*[:=]\s*(.+)/i.test(line);
+                    const isPassLine = /(?:(?:🔒\s*)?Pass(?:word)?|كلمة\s*(?:السر|المرور)|الباسورد)\s*[:=]\s*(.+)/i.test(line);
+                    const isKeyLine = /(?:(?:🔑\s*)?Key|2FA|المفتاح|كود)\s*[:=]\s*(.+)/i.test(line);
+
+                    if (isEmailLine) {
+                        const match = line.match(/(?:(?:📧\s*)?Email|User|UID|Account|البريد|الإيميل)\s*[:=]\s*(.+)/i);
+                        if (current && (current.email || current.pass || current.key)) {
+                            accounts.push(current);
+                        }
+                        const idVal = match ? match[1].trim() : '';
+                        current = { email: autoCleanFb ? extractCleanIdentifier(idVal) : idVal, pass: '', key: '' };
+                    } else if (isPassLine && current) {
+                        const match = line.match(/(?:(?:🔒\s*)?Pass(?:word)?|كلمة\s*(?:السر|المرور)|الباسورد)\s*[:=]\s*(.+)/i);
+                        if (match) current.pass = match[1].trim();
+                    } else if (isKeyLine && current) {
+                        const match = line.match(/(?:(?:🔑\s*)?Key|2FA|المفتاح|كود)\s*[:=]\s*(.+)/i);
+                        if (match) current.key = match[1].trim();
+                    } else if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(line)) {
+                        if (current && (current.email || current.pass || current.key)) accounts.push(current);
+                        current = { email: line.trim(), pass: '', key: '' };
+                    }
+                }
+                if (current && (current.email || current.pass || current.key)) {
+                    accounts.push(current);
+                }
+            }
+
+            if (accounts.length > 0) {
+                accounts.forEach(acc => {
+                    if (forceUnified && unifiedPass) {
+                        acc.pass = unifiedPass;
+                    } else if (!acc.pass && unifiedPass) {
+                        acc.pass = unifiedPass;
+                    }
+                });
+                return accounts;
+            }
+
+            const lines = textToParse.split('\n').map(l => l.trim()).filter(Boolean);
+            const fieldOrder = document.getElementById('formatFieldOrder') ? document.getElementById('formatFieldOrder').value : 'uid|pass|key';
+
+            lines.forEach(line => {
+                let delim = '|';
+                if (line.includes('|')) delim = '|';
+                else if (line.includes('\t')) delim = '\t';
+                else if (line.includes(';')) delim = ';';
+                else if (line.includes(':')) delim = ':';
+                else if (line.includes(',')) delim = ',';
+
+                let rawParts = line.split(delim).map(p => p.trim()).filter(Boolean);
+                if (rawParts.length === 0) return;
+
+                // 1. Filter out any facebook URLs or cookie parts
+                rawParts = rawParts.filter(p => !/facebook\.com/i.test(p) && !/profile\.php/i.test(p) && !["c_user=", "datr=", "xs=", "fr="].some(k => p.includes(k)));
+                if (rawParts.length === 0) return;
+
+                // 2. If line has an email AND also a numeric Facebook UID (4-20 digits), remove that numeric UID!
+                const emailIdx = rawParts.findIndex(p => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(p));
+                if (emailIdx !== -1 && rawParts.length > 2) {
+                    rawParts = rawParts.filter((p, idx) => {
+                        if (idx !== emailIdx && /^\d{4,20}$/.test(p)) {
+                            return false; // remove FB ID
+                        }
+                        return true;
+                    });
+                }
+
+                let email = '';
+                let pass = '';
+                let key = '';
+
+                // If email exists in parts, use it as email
+                const foundEmailIdx = rawParts.findIndex(p => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(p));
+                if (foundEmailIdx !== -1) {
+                    email = rawParts[foundEmailIdx];
+                    const remaining = rawParts.filter((_, i) => i !== foundEmailIdx);
+                    if (remaining.length === 1) {
+                        if (isLikely2FAKey(remaining[0])) {
+                            key = remaining[0];
+                            pass = unifiedPass || '';
+                        } else {
+                            pass = remaining[0];
+                        }
+                    } else if (remaining.length >= 2) {
+                        if (fieldOrder === 'uid|key|pass') {
+                            key = remaining[0];
+                            pass = remaining[1];
+                        } else {
+                            pass = remaining[0];
+                            for (let i = 1; i < remaining.length; i++) {
+                                const p = remaining[i];
+                                if (!key && isLikely2FAKey(p)) {
+                                    key = p;
+                                } else if (!key && i === 1) {
+                                    key = p;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // No email pattern, first part is UID/User
+                    email = rawParts[0] || '';
+                    if (rawParts.length === 2) {
+                        if (isLikely2FAKey(rawParts[1])) {
+                            key = rawParts[1];
+                            pass = unifiedPass || '';
+                        } else {
+                            pass = rawParts[1];
+                        }
+                    } else if (rawParts.length >= 3) {
+                        if (fieldOrder === 'uid|key|pass') {
+                            key = rawParts[1];
+                            pass = rawParts[2];
+                        } else {
+                            pass = rawParts[1];
+                            for (let i = 2; i < rawParts.length; i++) {
+                                const p = rawParts[i];
+                                if (!key && isLikely2FAKey(p)) {
+                                    key = p;
+                                } else if (!key && i === 2) {
+                                    key = p;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (forceUnified && unifiedPass) {
+                    pass = unifiedPass;
+                } else if (!pass && unifiedPass) {
+                    pass = unifiedPass;
+                }
+
+                accounts.push({ email, pass, key });
+            });
+
+            return accounts;
+        }
+
+        function runAccountFormatter() {
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) {
+                showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+                return;
+            }
+
+            const unifiedPass = (document.getElementById('formatUnifiedPass')?.value || '').trim();
+            const forceUnified = document.getElementById('formatApplyUnifiedToAll')?.checked || false;
+            const autoCleanFb = document.getElementById('formatAutoCleanFb')?.checked ?? true;
+            const style = document.getElementById('formatStyle')?.value || 'cards';
+            const showNum = document.getElementById('formatShowNum')?.checked || false;
+            const sep = document.getElementById('formatSeparator')?.value || '|';
+            const divider = document.getElementById('formatDivider')?.value || 'blank_lines';
+
+            const lblEmail = document.getElementById('formatLabelEmail')?.value.trim() || '📧 Email';
+            const lblPass = document.getElementById('formatLabelPass')?.value.trim() || '🔒 Password';
+            const lblKey = document.getElementById('formatLabelKey')?.value.trim() || '🔑 Key';
+            const lblAccount = document.getElementById('formatLabelAccount')?.value.trim() || 'Account';
+
+            const accounts = parseAccountsFromText(raw, unifiedPass, forceUnified, autoCleanFb);
+            if (!accounts.length) {
+                showToast(currentLang === 'ar' ? 'لم يتم العثور على حسابات صالحة!' : 'No valid accounts found!', 'error');
+                return;
+            }
+
+            let output = '';
+
+            if (style === 'single_line') {
+                const fieldOrder = document.getElementById('formatFieldOrder') ? document.getElementById('formatFieldOrder').value : 'uid|pass|key';
+                const lines = accounts.map(acc => {
+                    if (fieldOrder === 'uid|key|pass') {
+                        return [acc.email, acc.key, acc.pass].filter(Boolean).join(sep);
+                    } else if (fieldOrder === 'uid|pass') {
+                        return [acc.email, acc.pass].filter(Boolean).join(sep);
+                    } else if (fieldOrder === 'uid|key') {
+                        return [acc.email, acc.key].filter(Boolean).join(sep);
+                    } else {
+                        return [acc.email, acc.pass, acc.key].filter(Boolean).join(sep);
+                    }
+                });
+                output = lines.join('\n');
+            } else {
+                const accountBlocks = accounts.map((acc, index) => {
+                    const block = [];
+                    if (showNum) {
+                        block.push(`${lblAccount} ${index + 1}:`);
+                    }
+                    block.push(`${lblEmail}: ${acc.email}`);
+                    block.push('');
+                    block.push(`${lblPass}: ${acc.pass}`);
+                    if (acc.key) {
+                        block.push('');
+                        block.push(`${lblKey}: ${acc.key}`);
+                    }
+                    return block.join('\n');
+                });
+
+                if (divider === 'line') {
+                    output = accountBlocks.join('\n\n────────────────────────────────────────\n\n');
+                } else if (divider === 'dash') {
+                    output = accountBlocks.join('\n\n----------------------------------------\n\n');
+                } else {
+                    output = accountBlocks.join('\n\n\n');
+                }
+            }
+
+            document.getElementById('outputFormat').value = output;
+            const badge = document.getElementById('formatCountBadge');
+            if (badge) {
+                badge.textContent = currentLang === 'ar' ? `✓ ${accounts.length} حساب منسق` : `✓ ${accounts.length} formatted`;
+            }
+            showToast(currentLang === 'ar' ? `تم تنسيق ${accounts.length} حساب بنجاح!` : `Formatted ${accounts.length} accounts!`, 'success');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // CORE FACEBOOK LOGIC (PRESERVED 100%)
         // ═══════════════════════════════════════════════════════════════
         function getUidFast(line) {
             let clean = line.trim();
@@ -1209,28 +1496,35 @@
         }
 
         async function startLiveCheck() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
             const btn = document.getElementById('actionBtn');
             btn.innerHTML = DICTIONARY[currentLang].checking;
             btn.disabled = true;
+
             const rawLines = raw.split('\n').map(l => l.trim()).filter(Boolean);
             const seen = new Set();
             const uniqueLines = [];
             const dups = [];
+
             rawLines.forEach(line => {
                 const { uid } = getUidFast(line);
                 const key = uid || line;
                 if (seen.has(key)) dups.push(line);
                 else { seen.add(key); uniqueLines.push(line); }
             });
+
             document.getElementById('countBoxDups').innerText = dups.length;
             document.getElementById('outputDups').value = dups.join('\n');
+
             const CONCURRENCY_LIMIT = 25;
             const DELAY_BETWEEN_REQUESTS = 15;
             const live = [], dead = [], bad = [];
             let idx = 0;
             let consecutiveBlocks = 0;
+
             async function worker() {
                 while (idx < uniqueLines.length) {
                     const currentIndex = idx++;
@@ -1239,157 +1533,109 @@
                     let res = await checkAccountClient(currentLine);
                     if (res.status === 'RATE_LIMITED' || res.status === 'NET_ERROR') {
                         consecutiveBlocks++;
-                        if (consecutiveBlocks >= 4) { btn.innerHTML = "⏳ تبريد حظر فيسبوك (3 ثوانٍ)..."; await sleep(3000); consecutiveBlocks = 0; btn.innerHTML = DICTIONARY[currentLang].checking; }
+                        if (consecutiveBlocks >= 4) {
+                            btn.innerHTML = currentLang === 'ar' ? "⏳ تبريد حظر فيسبوك (3 ثوانٍ)..." : "⏳ Facebook rate limit cooldown...";
+                            await sleep(3000);
+                            consecutiveBlocks = 0;
+                            btn.innerHTML = DICTIONARY[currentLang].checking;
+                        }
                         res = await checkAccountClient(currentLine);
-                    } else { consecutiveBlocks = 0; }
+                    } else {
+                        consecutiveBlocks = 0;
+                    }
                     if (res.status === 'LIVE') live.push(res.line);
                     else if (res.status === 'BAD_COOKIE') bad.push(res.line);
                     else dead.push(res.line);
+
                     document.getElementById('countBoxLive').innerText = live.length;
                     document.getElementById('countBoxDead').innerText = dead.length;
                     document.getElementById('countBoxBad').innerText = bad.length;
                 }
             }
+
             const workers = Array.from({ length: Math.min(CONCURRENCY_LIMIT, uniqueLines.length) }, () => worker());
             await Promise.all(workers);
+
             document.getElementById('outputLive').value = live.join('\n');
             document.getElementById('outputDead').value = dead.join('\n');
             document.getElementById('outputBad').value = bad.join('\n');
+
             btn.disabled = false;
             btn.innerHTML = DICTIONARY[currentLang].btnLive;
+            showToast(currentLang === 'ar' ? `اكتمل الفحص: ${live.length} لايف، ${dead.length} ميت` : `Check completed: ${live.length} live, ${dead.length} dead`, 'success');
         }
 
         // ═══════════════════════════════════════════════════════════════
         // DEDUPLICATION
         // ═══════════════════════════════════════════════════════════════
         function runOfflineDeduplication() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
             const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
             const seen = new Set();
             const unique = [];
             const dups = [];
             const noUid = [];
+
             lines.forEach(line => {
-                const { uid, status } = getUidFast(line);
+                const { uid } = getUidFast(line);
                 if (!uid) { noUid.push(line); return; }
                 if (seen.has(uid)) dups.push(line);
                 else { seen.add(uid); unique.push(line); }
             });
+
             document.getElementById('outputLive').value = unique.join('\n');
             document.getElementById('outputDups').value = dups.join('\n');
             document.getElementById('outputBad').value = noUid.join('\n');
             document.getElementById('outputDead').value = '';
+
             document.getElementById('countBoxLive').innerText = unique.length;
             document.getElementById('countBoxDups').innerText = dups.length;
             document.getElementById('countBoxBad').innerText = noUid.length;
             document.getElementById('countBoxDead').innerText = 0;
-        }
 
-        // ═══════════════════════════════════════════════════════════════
-        // MASTER COMPARISON
-        // ═══════════════════════════════════════════════════════════════
-        function loadMasterFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const lines = e.target.result.split('\n').map(l => l.trim()).filter(Boolean);
-                masterList = new Set();
-                lines.forEach(line => {
-                    const { uid } = getUidFast(line);
-                    if (uid) masterList.add(uid);
-                    else masterList.add(line);
-                });
-                localStorage.setItem('masterList', JSON.stringify([...masterList]));
-                updateMasterStatusBar();
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function updateMasterStatusBar() {
-            const bar = document.getElementById('masterStatusBar');
-            if (masterList.size === 0) {
-                bar.textContent = currentLang === 'ar' ? '⚠️ لا يوجد ماستر محمّل' : '⚠️ No master list loaded';
-                bar.style.background = 'rgba(239,68,68,0.15)';
-                bar.style.border = '1px solid rgba(239,68,68,0.3)';
-                bar.style.color = '#fca5a5';
-            } else {
-                const lockIcon = masterLocked ? '🔒' : '🔓';
-                bar.textContent = `${lockIcon} ${currentLang === 'ar' ? 'الماستر محمّل:' : 'Master loaded:'} ${masterList.size.toLocaleString()} ${currentLang === 'ar' ? 'سجل' : 'records'}`;
-                bar.style.background = masterLocked ? 'rgba(124,58,237,0.2)' : 'rgba(16,185,129,0.15)';
-                bar.style.border = masterLocked ? '1px solid rgba(124,58,237,0.4)' : '1px solid rgba(16,185,129,0.3)';
-                bar.style.color = masterLocked ? '#c4b5fd' : '#6ee7b7';
-            }
-        }
-
-        function toggleMasterLock() {
-            masterLocked = !masterLocked;
-            applyMasterLockState();
-            updateMasterStatusBar();
-        }
-
-        function applyMasterLockState() {
-            const D = DICTIONARY[currentLang];
-            document.getElementById('masterLockLabel').textContent = masterLocked ? D.masterUnlockLabel : D.masterLockLabel;
-            document.getElementById('masterFileInput').disabled = masterLocked;
-        }
-
-        function runMasterComparison() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
-            if (masterList.size === 0) return alert(currentLang === 'ar' ? 'الرجاء تحميل ملف الماستر أولاً!' : 'Please load master file first!');
-            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-            const newOnes = [];
-            const inMaster = [];
-            const noUid = [];
-            const dups = [];
-            const seen = new Set();
-            lines.forEach(line => {
-                const { uid } = getUidFast(line);
-                if (!uid) { noUid.push(line); return; }
-                if (seen.has(uid)) { dups.push(line); return; }
-                seen.add(uid);
-                if (masterList.has(uid)) inMaster.push(line);
-                else newOnes.push(line);
-            });
-            document.getElementById('outputLive').value = newOnes.join('\n');
-            document.getElementById('outputDead').value = inMaster.join('\n');
-            document.getElementById('outputBad').value = noUid.join('\n');
-            document.getElementById('outputDups').value = dups.join('\n');
-            document.getElementById('countBoxLive').innerText = newOnes.length;
-            document.getElementById('countBoxDead').innerText = inMaster.length;
-            document.getElementById('countBoxBad').innerText = noUid.length;
-            document.getElementById('countBoxDups').innerText = dups.length;
+            showToast(currentLang === 'ar' ? `تم استخراج ${unique.length} فريد و ${dups.length} مكرر` : `Found ${unique.length} unique, ${dups.length} duplicates`, 'success');
         }
 
         // ═══════════════════════════════════════════════════════════════
         // PASSWORD ENGINEERING
         // ═══════════════════════════════════════════════════════════════
         function processPasswords() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
             const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
             const doReverse = document.getElementById('passReverse').checked;
             const doCap = document.getElementById('passCapitalize').checked;
             const doDob = document.getElementById('passDob').checked;
             const doNums = document.getElementById('passAddNums').checked;
+            const unifiedPass = (document.getElementById('passUnifiedInput')?.value || '').trim();
+
             const engineered = [];
             const original = [];
             const dobList = [];
             const allResults = [];
             const dobRegex = /(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}|\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{6,8})/;
+
             lines.forEach(line => {
                 const parts = line.split(/[|:;,\t]+/);
                 const uid = parts[0] ? parts[0].trim() : '';
-                const pass = parts[1] ? parts[1].trim() : '';
+                let pass = parts[1] ? parts[1].trim() : '';
+                if (!pass && unifiedPass) pass = unifiedPass;
                 if (!pass) return;
+
                 original.push(`${uid}|${pass}`);
                 let variants = [pass];
                 if (doReverse) variants.push(pass.split('').reverse().join(''));
                 if (doCap) variants.push(pass.charAt(0).toUpperCase() + pass.slice(1));
-                if (doNums) { variants.push(pass + '123'); variants.push(pass + '1234'); variants.push('123' + pass); }
+                if (doNums) {
+                    variants.push(pass + '123');
+                    variants.push(pass + '1234');
+                    variants.push('123' + pass);
+                }
                 variants.forEach(v => engineered.push(`${uid}|${v}`));
                 if (doDob) {
                     const dobMatch = line.match(dobRegex);
@@ -1397,24 +1643,34 @@
                 }
                 allResults.push(...variants.map(v => `${uid}|${v}`));
             });
+
             document.getElementById('outputLive').value = engineered.join('\n');
             document.getElementById('outputDead').value = original.join('\n');
             document.getElementById('outputBad').value = dobList.join('\n');
             document.getElementById('outputDups').value = allResults.join('\n');
+
             document.getElementById('countBoxLive').innerText = engineered.length;
             document.getElementById('countBoxDead').innerText = original.length;
             document.getElementById('countBoxBad').innerText = dobList.length;
             document.getElementById('countBoxDups').innerText = allResults.length;
+
+            showToast(currentLang === 'ar' ? `تم توليد ${engineered.length} باسورد مهندس` : `Generated ${engineered.length} engineered passwords`, 'success');
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // EXCEL CONVERT
+        // EXCEL CONVERSIONS
         // ═══════════════════════════════════════════════════════════════
         function handleMainFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => { inputElem.value = e.target.result; };
+            reader.onload = (e) => {
+                const el = inputElem || document.getElementById('rawInput');
+                el.value = e.target.result;
+                updateInputStats();
+                showToast(currentLang === 'ar' ? `تم تحميل الملف بنجاح` : `File uploaded`, 'success');
+                if (currentTab === 'FORMAT') runAccountFormatter();
+            };
             reader.readAsText(file);
             event.target.value = '';
         }
@@ -1429,10 +1685,13 @@
                     const ws = wb.Sheets[wb.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
                     const lines = rows.map(row => row.join('|')).filter(r => r.trim() && r !== '|');
-                    inputElem.value = lines.join('\n');
+                    const el = inputElem || document.getElementById('rawInput');
+                    el.value = lines.join('\n');
                     document.getElementById('outputExcel').value = lines.join('\n');
+                    updateInputStats();
+                    showToast(currentLang === 'ar' ? `تم قراءة ${lines.length} سطر من ملف الإكسل` : `Read ${lines.length} lines from Excel`, 'success');
                 } catch (err) {
-                    alert('Error reading Excel file: ' + err.message);
+                    showToast('خطأ في قراءة ملف Excel: ' + err.message, 'error');
                 }
             };
             reader.readAsBinaryString(file);
@@ -1440,228 +1699,121 @@
         }
 
         function exportTxtToExcelSheet() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
             const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-            // Show in output textarea
             document.getElementById('outputExcel').value = lines.join('\n');
-            // Create Excel
+
             const rows = lines.map(line => line.split(/[|:;,\t]+/));
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(rows);
             XLSX.utils.book_append_sheet(wb, ws, 'Accounts');
             XLSX.writeFile(wb, 'AccountVault_Export.xlsx');
+            showToast(currentLang === 'ar' ? 'تم تصدير ملف الإكسل بنجاح' : 'Excel exported successfully', 'success');
         }
 
         function exportCurrentToExcel() {
             const raw = document.getElementById('outputExcel').value.trim();
-            if (!raw) return;
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
             const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
             const rows = lines.map(line => line.split(/[|:;,\t]+/));
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(rows);
             XLSX.utils.book_append_sheet(wb, ws, 'Accounts');
             XLSX.writeFile(wb, 'AccountVault_Export.xlsx');
-        }
-
-        function convertExcelToTxt() {
-            // alias
-            const raw = document.getElementById('outputExcel').value.trim();
-            if (!raw) return;
-            downloadTxt('outputExcel', 'converted.txt');
-        }
-
-        function standardizeToUidPassCookies(line) {
-            const { uid } = getUidFast(line);
-            const parts = line.split(/[|:;,\t]+/);
-            const pass = parts[1] ? parts[1].trim() : '';
-            return uid ? `${uid}|${pass}` : line;
+            showToast(currentLang === 'ar' ? 'تم التصدير إلى Excel' : 'Exported to Excel', 'success');
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // SPLIT
+        // SPLITTER
         // ═══════════════════════════════════════════════════════════════
         function runSplitter() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
             const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
             const linesPerFile = parseInt(document.getElementById('splitLinesPerFile').value) || 100;
+
             splitChunks = [];
             for (let i = 0; i < lines.length; i += linesPerFile) {
                 splitChunks.push(lines.slice(i, i + linesPerFile));
             }
             if (splitChunks.length === 0) return;
-            // Show preview of first chunk
+
             document.getElementById('outputSplitPreview').value = splitChunks[0].join('\n');
-            // Show stats
             const statsEl = document.getElementById('splitStats');
             const msg = currentLang === 'ar'
-                ? `✅ تم التقسيم إلى ${splitChunks.length} ملف بمعدل ${linesPerFile} سطر/ملف — إجمالي: ${lines.length} سطر`
-                : `✅ Split into ${splitChunks.length} files @ ${linesPerFile} lines/file — Total: ${lines.length} lines`;
+                ? `✅ تم التقسيم إلى ${splitChunks.length} ملف بمعدل ${linesPerFile} سطر/ملف (إجمالي: ${lines.length.toLocaleString()} سطر)`
+                : `✅ Split into ${splitChunks.length} files @ ${linesPerFile} lines/file (Total: ${lines.length.toLocaleString()} lines)`;
             statsEl.textContent = msg;
-            // Enable download button
-            const dlBtn = document.getElementById('splitDownloadBtn');
-            dlBtn.disabled = false;
+
+            document.getElementById('splitDownloadBtn').disabled = false;
+            showToast(msg, 'success');
         }
 
         async function downloadSplitZip() {
-            if (!splitChunks || splitChunks.length === 0) return alert(currentLang === 'ar' ? 'قم بالتقسيم أولاً!' : 'Run splitter first!');
+            if (!splitChunks || splitChunks.length === 0) return showToast(currentLang === 'ar' ? 'قم بالتقسيم أولاً!' : 'Run splitter first!', 'warning');
+
             if (typeof JSZip === 'undefined') {
-                alert('JSZip not loaded. Downloading files individually...');
                 splitChunks.forEach((chunk, i) => {
-                    const content = chunk.join('\n');
-                    const blob = new Blob([content], { type: 'text/plain' });
+                    const blob = new Blob([chunk.join('\n')], { type: 'text/plain' });
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
-                    a.download = `Flash_Part_${i + 1}.txt`;
+                    a.download = `AccountVault_Part_${i + 1}.txt`;
                     a.click();
                 });
                 return;
             }
+
             const zip = new JSZip();
             splitChunks.forEach((chunk, i) => {
-                zip.file(`Flash_Part_${i + 1}.txt`, chunk.join('\n'));
+                zip.file(`AccountVault_Part_${i + 1}.txt`, chunk.join('\n'));
             });
+
             const blob = await zip.generateAsync({ type: 'blob' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `AccountVault_Split_${splitChunks.length}parts.zip`;
             a.click();
+            showToast(currentLang === 'ar' ? 'تم تجهيز وتحميل ملف ZIP' : 'ZIP downloaded', 'success');
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // FILTER
+        // CLIPBOARD & FILE EXPORT UTILITIES
         // ═══════════════════════════════════════════════════════════════
-        function getFilterLines() {
-            return inputElem.value.trim().split('\n').map(l => l.trim()).filter(Boolean);
-        }
-
-        function runFilter(type) {
-            const lines = getFilterLines();
-            if (!lines.length) return alert(DICTIONARY[currentLang].emptyAlert);
-            let results = [];
-            if (type === 'gmail') {
-                results = lines.filter(l => /@gmail\.com/i.test(l));
-                document.getElementById('outputGmail').value = results.join('\n');
-                document.getElementById('gmailCount').textContent = results.length;
-            } else if (type === 'hotmail') {
-                results = lines.filter(l => /@hotmail\.com|@outlook\.com|@live\.com/i.test(l));
-                document.getElementById('outputHotmail').value = results.join('\n');
-                document.getElementById('hotmailCount').textContent = results.length;
-            } else if (type === 'yahoo') {
-                results = lines.filter(l => /@yahoo\.com|@yahoo\./i.test(l));
-                document.getElementById('outputYahoo').value = results.join('\n');
-                document.getElementById('yahooCount').textContent = results.length;
-            } else if (type === 'other') {
-                results = lines.filter(l => !/@gmail\.com|@hotmail\.com|@outlook\.com|@live\.com|@yahoo\.com|@yahoo\./i.test(l));
-                document.getElementById('outputOther').value = results.join('\n');
-                document.getElementById('otherCount').textContent = results.length;
-            }
-        }
-
-        function runFilterAll() {
-            const lines = getFilterLines();
-            if (!lines.length) return alert(DICTIONARY[currentLang].emptyAlert);
-            const gmail = lines.filter(l => /@gmail\.com/i.test(l));
-            const hotmail = lines.filter(l => /@hotmail\.com|@outlook\.com|@live\.com/i.test(l));
-            const yahoo = lines.filter(l => /@yahoo\.com|@yahoo\./i.test(l));
-            const other = lines.filter(l => !/@gmail\.com|@hotmail\.com|@outlook\.com|@live\.com|@yahoo\.com|@yahoo\./i.test(l));
-            document.getElementById('outputGmail').value = gmail.join('\n');
-            document.getElementById('outputHotmail').value = hotmail.join('\n');
-            document.getElementById('outputYahoo').value = yahoo.join('\n');
-            document.getElementById('outputOther').value = other.join('\n');
-            document.getElementById('gmailCount').textContent = gmail.length;
-            document.getElementById('hotmailCount').textContent = hotmail.length;
-            document.getElementById('yahooCount').textContent = yahoo.length;
-            document.getElementById('otherCount').textContent = other.length;
-        }
-
-        // ═══════════════════════════════════════════════════════════════
-        // TOOLS — SHUFFLE / SORT
-        // ═══════════════════════════════════════════════════════════════
-        function shuffleList() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
-            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-            // Fisher-Yates shuffle
-            for (let i = lines.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [lines[i], lines[j]] = [lines[j], lines[i]];
-            }
-            const result = lines.join('\n');
-            inputElem.value = result;
-            document.getElementById('outputTools').value = result;
-        }
-
-        function sortList(descending) {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
-            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-            lines.sort((a, b) => {
-                const uidA = getUidFast(a).uid || a;
-                const uidB = getUidFast(b).uid || b;
-                const numA = /^\d+$/.test(uidA) ? BigInt(uidA) : null;
-                const numB = /^\d+$/.test(uidB) ? BigInt(uidB) : null;
-                if (numA !== null && numB !== null) {
-                    if (numA < numB) return descending ? 1 : -1;
-                    if (numA > numB) return descending ? -1 : 1;
-                    return 0;
-                }
-                return descending ? uidB.localeCompare(uidA) : uidA.localeCompare(uidB);
-            });
-            const result = lines.join('\n');
-            inputElem.value = result;
-            document.getElementById('outputTools').value = result;
-        }
-
-        // ═══════════════════════════════════════════════════════════════
-        // TOOLS — 2FA EXTRACTOR
-        // ═══════════════════════════════════════════════════════════════
-        function extract2FA() {
-            const raw = inputElem.value.trim();
-            if (!raw) return alert(DICTIONARY[currentLang].emptyAlert);
-            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-            const regex2FA = /\b([A-Z2-7]{16}|[A-Z2-7]{32})\b/i;
-            const matches = [];
-            lines.forEach(line => {
-                const m = line.match(regex2FA);
-                if (m) {
-                    // Highlight the key
-                    const highlighted = line.replace(regex2FA, `[2FA:$1]`);
-                    matches.push(highlighted);
-                }
-            });
-            const countMsg = currentLang === 'ar'
-                ? `✅ وُجد ${matches.length} سطر يحتوي على مفتاح 2FA:\n\n`
-                : `✅ Found ${matches.length} lines with 2FA keys:\n\n`;
-            document.getElementById('outputTools').value = matches.length > 0
-                ? countMsg + matches.join('\n')
-                : (currentLang === 'ar' ? '❌ لا توجد مفاتيح 2FA في القائمة' : '❌ No 2FA keys found in list');
-        }
-
-        // ═══════════════════════════════════════════════════════════════
-        // UTILITIES
-        // ═══════════════════════════════════════════════════════════════
-        function copyBox(id) {
+        async function copyBox(id) {
             const el = document.getElementById(id);
-            if (!el) return;
-            el.select();
-            document.execCommand('copy');
-            // Flash effect
-            const originalBorder = el.parentElement.parentElement.style.borderColor;
-            el.parentElement.parentElement.style.borderColor = 'rgba(16,185,129,0.6)';
-            setTimeout(() => { el.parentElement.parentElement.style.borderColor = originalBorder; }, 600);
+            if (!el || !el.value.trim()) {
+                showToast(currentLang === 'ar' ? 'لا يوجد نص لنسخه!' : 'Nothing to copy!', 'warning');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(el.value);
+                showToast(currentLang === 'ar' ? 'تم النسخ إلى الحافظة بنجاح! ✓' : 'Copied to clipboard! ✓', 'success');
+            } catch (e) {
+                el.select();
+                document.execCommand('copy');
+                showToast(currentLang === 'ar' ? 'تم النسخ إلى الحافظة! ✓' : 'Copied! ✓', 'success');
+            }
         }
 
         function downloadTxt(id, filename) {
             const el = document.getElementById(id);
-            if (!el || !el.value.trim()) return;
-            const blob = new Blob([el.value], { type: 'text/plain' });
+            if (!el || !el.value.trim()) {
+                showToast(currentLang === 'ar' ? 'لا يوجد محتوى للتحميل!' : 'No content to download!', 'warning');
+                return;
+            }
+            const blob = new Blob([el.value], { type: 'text/plain;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = filename;
             a.click();
             URL.revokeObjectURL(a.href);
+            showToast(currentLang === 'ar' ? `تم تحميل الملف ${filename}` : `Downloaded ${filename}`, 'success');
         }
     </script>
 </body>
