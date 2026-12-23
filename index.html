@@ -227,6 +227,63 @@
             border: 1px solid rgba(99, 102, 241, 0.35);
         }
 
+        .stat-gold {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(161, 98, 7, 0.1));
+            border: 1px solid rgba(234, 179, 8, 0.35);
+        }
+
+        /* Status Badges for Ads/BM Checker */
+        .ads-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .ads-badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .ads-badge-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .ads-badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .ads-badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+        .ads-badge-gold { background: rgba(234, 179, 8, 0.15); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); }
+        .ads-badge-gray { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+        .ads-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+        }
+        .ads-table th {
+            background: rgba(15, 10, 32, 0.95);
+            color: #c4b5fd;
+            font-weight: 700;
+            padding: 9px 10px;
+            text-align: right;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        [dir="ltr"] .ads-table th, [dir="ltr"] .ads-table td {
+            text-align: left;
+        }
+        .ads-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+            vertical-align: middle;
+        }
+        .ads-table tbody tr:hover {
+            background: rgba(124, 58, 237, 0.08);
+        }
+        .ads-filter-active {
+            background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
+            color: #fff !important;
+            border-color: transparent !important;
+        }
+
         /* Toast Notifications */
         #toastContainer {
             position: fixed;
@@ -303,11 +360,11 @@
     <div class="max-w-7xl mx-auto px-4 mt-4 w-full">
         <div class="glass-panel rounded-2xl p-2 overflow-x-auto shadow-xl">
             <div class="flex gap-2 min-w-max">
-                <button class="tab-btn tab-active" onclick="switchTab('FORMAT')" id="tab-FORMAT" data-ar="📋 تنسيق الحسابات" data-en="📋 Format Accounts">
-                    📋 تنسيق الحسابات
-                </button>
-                <button class="tab-btn" onclick="switchTab('LIVE')" id="tab-LIVE" data-ar="🚀 لايف (فحص حي)" data-en="🚀 LIVE Check">
+                <button class="tab-btn tab-active" onclick="switchTab('LIVE')" id="tab-LIVE" data-ar="🚀 لايف (فحص حي)" data-en="🚀 LIVE Check">
                     🚀 لايف (فحص حي)
+                </button>
+                <button class="tab-btn" onclick="switchTab('ADS')" id="tab-ADS" data-ar="📢 فحص الإعلانات والبيزنس" data-en="📢 Ads & BM Check">
+                    📢 فحص الإعلانات والبيزنس
                 </button>
                 <button class="tab-btn" onclick="switchTab('DUP')" id="tab-DUP" data-ar="🔄 إزالة التكرار" data-en="🔄 Deduplicate">
                     🔄 إزالة التكرار
@@ -320,6 +377,9 @@
                 </button>
                 <button class="tab-btn" onclick="switchTab('SPLIT')" id="tab-SPLIT" data-ar="✂️ تقسيم الملفات" data-en="✂️ Split Files">
                     ✂️ تقسيم الملفات
+                </button>
+                <button class="tab-btn" onclick="switchTab('FORMAT')" id="tab-FORMAT" data-ar="📋 تنسيق الحسابات" data-en="📋 Format Accounts">
+                    📋 تنسيق الحسابات
                 </button>
             </div>
         </div>
@@ -555,14 +615,118 @@
                 <div class="text-xs font-bold text-violet-400 mb-2" id="splitOptsLabel">⚙️ خيارات تقسيم القائمة</div>
                 <div class="flex items-center gap-3 flex-wrap">
                     <label class="text-slate-300 text-xs" id="splitLinesLabel">عدد الأسطر لكل ملف:</label>
-                    <input type="number" id="splitLinesPerFile" value="100" min="10" max="50000" class="glass-input rounded-lg px-3 py-1.5 text-xs w-32 font-mono">
+                    <input type="number" id="splitLinesPerFile" value="100" min="1" max="50000" class="glass-input rounded-lg px-3 py-1.5 text-xs w-32 font-mono">
+                </div>
+            </div>
+
+            <!-- 4. ADS / BUSINESS MANAGER OPTIONS (Tab: ADS) -->
+            <div id="adsOptions" class="hidden mt-3 p-4 glass-card rounded-xl border border-amber-500/30 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-amber-500/20">
+                    <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5" id="adsOptsTitle">
+                        📢 إعدادات فحص الحسابات الإعلانية والبيزنس مانجر (Meta Graph API v19.0)
+                    </span>
+                    <span class="text-[11px] text-emerald-300 font-mono bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-700/30">
+                        YASSEN PS API Engine
+                    </span>
+                </div>
+
+                <!-- Check Mode & Token Input -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-amber-300 mb-1" id="adsModeLabel">وضع الفحص:</label>
+                        <select id="adsCheckMode" onchange="updateAdsModeUI()"
+                            class="w-full glass-input rounded-lg px-3 py-2 text-xs font-semibold text-slate-200">
+                            <option value="token_all" id="adsModeTokenAll" selected>🔑 بالتوكن: فحص البيزنس + الحسابات الإعلانية تلقائياً</option>
+                            <option value="ad_ids" id="adsModeAdIds">💳 بالـ ID: فحص قائمة حسابات إعلانية محددة (act_...)</option>
+                            <option value="bm_ids" id="adsModeBmIds">🏢 بالـ ID: فحص قائمة بيزنس مانجر محددة (BM IDs)</option>
+                        </select>
+                        <p class="text-[11px] text-slate-400 mt-1.5" id="adsModeHint">
+                            ضع توكن واحد أو عدة توكنات في الصندوق بالأعلى (يدعم سطر لكل توكن أو صيغة name|token).
+                        </p>
+                    </div>
+
+                    <div id="adsSharedTokenWrapper" class="hidden p-3 rounded-lg bg-violet-950/30 border border-violet-500/30">
+                        <label class="block text-xs font-bold text-violet-300 mb-1" id="adsSharedTokenLabel">
+                            🔐 Access Token المشترك لفحص الـ IDs:
+                        </label>
+                        <input type="text" id="adsSharedToken" placeholder="EAAB... / EAAG... / EAA..."
+                            class="w-full glass-input rounded-md px-3 py-1.5 text-xs font-mono text-emerald-200 border-violet-500/40" dir="ltr">
+                        <p class="text-[11px] text-slate-400 mt-1" id="adsSharedTokenHint">
+                            يمكنك أيضاً وضع التوكن بجانب كل ID بصيغة: ID|TOKEN
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fetch Options -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2 border-t border-violet-800/20">
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+                        <input type="checkbox" id="adsIncludeBiz" checked class="accent-amber-500 cursor-pointer">
+                        <span id="adsIncludeBizLabel">فحص البيزنس مانجر (BM)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+                        <input type="checkbox" id="adsIncludeAccounts" checked class="accent-amber-500 cursor-pointer">
+                        <span id="adsIncludeAccLabel">فحص الحسابات الإعلانية</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+                        <input type="checkbox" id="adsFetchSpend" checked class="accent-violet-500 cursor-pointer">
+                        <span id="adsFetchSpendLabel">جلب إجمالي الإنفاق (Spend)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+                        <input type="checkbox" id="adsFetchAllPages" checked class="accent-violet-500 cursor-pointer">
+                        <span id="adsFetchPagesLabel">جلب كل الصفحات (Pagination)</span>
+                    </label>
+                </div>
+
+                <!-- Period & Concurrency -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
+                    <div>
+                        <label class="block text-violet-300 mb-1" id="adsPeriodLabel">فترة الإنفاق:</label>
+                        <select id="adsSpendPeriod" class="w-full glass-input rounded-lg px-2.5 py-1.5 text-xs">
+                            <option value="today">Today (اليوم)</option>
+                            <option value="yesterday">Yesterday (أمس)</option>
+                            <option value="last_7d">Last 7 Days (آخر 7 أيام)</option>
+                            <option value="last_30d">Last 30 Days (آخر 30 يوم)</option>
+                            <option value="this_month">This Month (هذا الشهر)</option>
+                            <option value="maximum">Maximum (الإجمالي)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-violet-300 mb-1" id="adsConcurrencyLabel">سرعة الفحص (طلبات متزامنة):</label>
+                        <select id="adsConcurrency" class="w-full glass-input rounded-lg px-2.5 py-1.5 text-xs font-mono">
+                            <option value="1">1 (آمن جداً - بدون حظر)</option>
+                            <option value="2">2 (متوازن)</option>
+                            <option value="3" selected>3 (افتراضي - محرك Yassen)</option>
+                            <option value="5">5 (سريع)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end h-full pt-4">
+                        <button type="button" onclick="extractTokensFromInput()"
+                            class="btn-tool w-full justify-center bg-amber-900/30 hover:bg-amber-900/60 text-amber-300 border border-amber-600/40 font-bold py-2">
+                            ✨ <span id="adsExtractTokensLabel">استخراج التوكنات تلقائياً (EAA...)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar (Shown during LIVE & ADS checks) -->
+            <div id="checkProgressWrapper" class="hidden mt-4 space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-mono">
+                    <span id="checkProgressText" class="text-violet-300 font-bold">0 / 0 (0%)</span>
+                    <span id="checkProgressStatus" class="text-slate-400">جاهز...</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-violet-800/30">
+                    <div id="checkProgressBar" class="h-full bg-gradient-to-r from-violet-600 via-blue-500 to-emerald-400 transition-all duration-200" style="width: 0%;"></div>
                 </div>
             </div>
 
             <!-- Primary Execution Button -->
-            <div class="mt-4 flex justify-center" id="actionBtnWrapper">
+            <div class="mt-4 flex justify-center items-center gap-3 flex-wrap" id="actionBtnWrapper">
                 <button class="btn-action-primary" id="actionBtn" onclick="handleAction()">
                     📋 تنسيق الحسابات
+                </button>
+                <button type="button" id="stopCheckBtn" onclick="stopActiveCheck()"
+                    class="hidden px-6 py-3 rounded-xl font-bold text-sm bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/40 shadow-lg shadow-rose-900/40 transition flex items-center gap-2">
+                    ⏹️ <span id="stopCheckLabel">إيقاف الفحص</span>
                 </button>
             </div>
         </div>
@@ -670,15 +834,166 @@
             </div>
         </div>
 
+        <!-- 5. ADS / BUSINESS MANAGER OUTPUT -->
+        <div id="adsOutput" class="hidden space-y-4 mb-4">
+            <!-- Summary Stat Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="stat-card stat-gold">
+                    <div class="text-amber-300 text-xs font-bold mb-1" id="adsStatTotalLabel">📢 إجمالي الحسابات</div>
+                    <div class="text-amber-200 text-2xl font-black font-mono" id="adsCountTotal">0</div>
+                </div>
+                <div class="stat-card stat-live">
+                    <div class="text-emerald-400 text-xs font-bold mb-1" id="adsStatActiveLabel">✅ نشط (شغال)</div>
+                    <div class="text-emerald-300 text-2xl font-black font-mono" id="adsCountActive">0</div>
+                </div>
+                <div class="stat-card stat-dead">
+                    <div class="text-rose-400 text-xs font-bold mb-1" id="adsStatDisabledLabel">🔴 معطل</div>
+                    <div class="text-rose-300 text-2xl font-black font-mono" id="adsCountDisabled">0</div>
+                </div>
+                <div class="stat-card stat-bad">
+                    <div class="text-amber-400 text-xs font-bold mb-1" id="adsStatUnsettledLabel">⚠️ غير مسوى / مقيد</div>
+                    <div class="text-amber-300 text-2xl font-black font-mono" id="adsCountUnsettled">0</div>
+                </div>
+                <div class="stat-card stat-dup">
+                    <div class="text-indigo-400 text-xs font-bold mb-1" id="adsStatBizLabel">🏢 البيزنس مانجر</div>
+                    <div class="text-indigo-300 text-2xl font-black font-mono" id="adsCountBiz">0</div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="text-cyan-400 text-xs font-bold mb-1" id="adsStatErrorsLabel">❌ أخطاء / توكن تالف</div>
+                    <div class="text-cyan-300 text-2xl font-black font-mono" id="adsCountErrors">0</div>
+                </div>
+            </div>
+
+            <!-- Smart Alerts & Quick Totals Banner -->
+            <div id="adsSmartAlerts" class="hidden glass-panel rounded-2xl px-4 py-2.5 border border-amber-500/25 flex items-center justify-between flex-wrap gap-2 text-xs"></div>
+
+            <!-- Controls, Filters & Exports -->
+            <div class="glass-panel rounded-2xl p-3 flex items-center justify-between flex-wrap gap-3 border border-violet-700/30">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" onclick="setAdsViewFilter('all')" id="adsFilter-all" class="btn-tool ads-filter-active bg-slate-900/60 text-slate-300 border border-slate-700/50">الكل</button>
+                    <button type="button" onclick="setAdsViewFilter('active')" id="adsFilter-active" class="btn-tool bg-slate-900/60 text-emerald-300 border border-emerald-700/40">✅ نشط</button>
+                    <button type="button" onclick="setAdsViewFilter('disabled')" id="adsFilter-disabled" class="btn-tool bg-slate-900/60 text-rose-300 border border-rose-700/40">🔴 معطل</button>
+                    <button type="button" onclick="setAdsViewFilter('unsettled')" id="adsFilter-unsettled" class="btn-tool bg-slate-900/60 text-amber-300 border border-amber-700/40">⚠️ غير مسوى / مقيد</button>
+                    <button type="button" onclick="setAdsViewFilter('business')" id="adsFilter-business" class="btn-tool bg-slate-900/60 text-indigo-300 border border-indigo-700/40">🏢 البيزنس</button>
+                    <button type="button" onclick="setAdsViewFilter('errors')" id="adsFilter-errors" class="btn-tool bg-slate-900/60 text-cyan-300 border border-cyan-700/40">❌ الأخطاء</button>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <input type="text" id="adsSearchInput" oninput="renderAdsResults()" placeholder="🔍 بحث بالاسم / ID / البيزنس..."
+                        class="glass-input rounded-lg px-3 py-1.5 text-xs w-52">
+                    <button type="button" onclick="copyActiveAdsReport()" class="btn-tool bg-violet-900/30 hover:bg-violet-900/60 text-violet-200 border border-violet-700/40">
+                        📋 <span id="adsCopyReportLabel">نسخ التقرير</span>
+                    </button>
+                    <button type="button" onclick="exportAdsStatusTxt('active')" class="btn-tool bg-emerald-900/20 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-700/30" title="تحميل الحسابات النشطة فقط">
+                        💾 <span id="adsDlActiveLabel">النشط TXT</span>
+                    </button>
+                    <button type="button" onclick="exportAdsToCSV()" class="btn-tool bg-cyan-900/30 hover:bg-cyan-900/60 text-cyan-200 border border-cyan-700/40">
+                        📄 CSV
+                    </button>
+                    <button type="button" onclick="exportAdsToExcel()" class="btn-tool bg-emerald-900/30 hover:bg-emerald-900/60 text-emerald-200 border border-emerald-700/40">
+                        📊 Excel
+                    </button>
+                    <button type="button" onclick="clearSavedAdsResults()" class="btn-tool bg-rose-900/20 hover:bg-rose-900/40 text-rose-300 border border-rose-800/30" title="مسح النتائج المحفوظة">
+                        🗑️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ad Accounts Table -->
+            <div id="adsAccountsTableCard" class="glass-panel rounded-2xl overflow-hidden border border-violet-700/30 shadow-2xl">
+                <div class="p-3 bg-slate-900/80 border-b border-violet-900/30 flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-300" id="adsAccTableTitle">💳 الحسابات الإعلانية</span>
+                    <span id="adsAccTableCount" class="text-xs font-mono text-slate-400">0</span>
+                </div>
+                <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
+                    <table class="ads-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('status')">الحالة <span id="sortIcon-status"></span></th>
+                                <th>Account ID</th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('name')">الاسم <span id="sortIcon-name"></span></th>
+                                <th>العملة</th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('balance')">الرصيد <span id="sortIcon-balance"></span></th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('threshold')">الحد (Threshold) <span id="sortIcon-threshold"></span></th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('dailyLimit')">الحد اليومي <span id="sortIcon-dailyLimit"></span></th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('totalSpending')">إجمالي الإنفاق <span id="sortIcon-totalSpending"></span></th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('periodSpending')">إنفاق الفترة <span id="sortIcon-periodSpending"></span></th>
+                                <th>وسيلة الدفع (PM)</th>
+                                <th>Tier</th>
+                                <th>النوع / البيزنس</th>
+                                <th class="cursor-pointer select-none hover:text-amber-300" onclick="sortAdsBy('createdTime')">تاريخ الإنشاء <span id="sortIcon-createdTime"></span></th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adsAccountsTableBody">
+                            <tr><td colspan="15" class="text-center text-slate-500 py-8">ابدأ الفحص لعرض نتائج الحسابات الإعلانية هنا...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Business Managers Table -->
+            <div id="adsBusinessTableCard" class="glass-panel rounded-2xl overflow-hidden border border-indigo-700/30 shadow-2xl">
+                <div class="p-3 bg-slate-900/80 border-b border-indigo-900/30 flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-indigo-300" id="adsBizTableTitle">🏢 البيزنس مانجر (Business Managers)</span>
+                    <span id="adsBizTableCount" class="text-xs font-mono text-slate-400">0</span>
+                </div>
+                <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+                    <table class="ads-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>حالة البيزنس</th>
+                                <th>التوثيق</th>
+                                <th>Business ID</th>
+                                <th>الاسم</th>
+                                <th>الحسابات المملوكة</th>
+                                <th>المستخدمين</th>
+                                <th>Credit Line</th>
+                                <th>تاريخ الإنشاء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adsBusinessTableBody">
+                            <tr><td colspan="9" class="text-center text-slate-500 py-6">لا توجد بيانات بيزنس مانجر بعد...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Errors Log Box -->
+            <div id="adsErrorsCard" class="hidden glass-panel rounded-2xl overflow-hidden border border-rose-700/30 shadow-xl">
+                <div class="p-3 bg-slate-900/80 border-b border-rose-900/30 flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-rose-300">❌ سجل الأخطاء والتوكنات غير الصالحة</span>
+                    <button class="btn-tool bg-rose-900/20 hover:bg-rose-900/50 text-rose-200 text-xs" onclick="copyBox('outputAdsErrors')">📋 نسخ</button>
+                </div>
+                <textarea id="outputAdsErrors" class="w-full p-3 bg-slate-950/90 text-rose-200 text-xs font-mono min-h-[120px] resize-y outline-none text-left" dir="ltr" readonly></textarea>
+            </div>
+        </div>
+
     </main>
 
     <!-- ═══════════════════════════════════════════════════════════════ FOOTER -->
     <footer class="text-center text-slate-500 text-xs py-4 border-t border-violet-950/30 glass-panel">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between flex-wrap gap-2">
             <span>AccountVault 🔐 • أداة إدارة، فحص وتنسيق الحسابات</span>
-            <span class="text-slate-600 font-mono text-[11px]">v3.0 • Clean & Fast</span>
+            <span class="text-slate-600 font-mono text-[11px]">v4.5 Pro • AccountVault + Meta Ads API • Ctrl+Enter</span>
         </div>
     </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════ ACCOUNT DETAILS MODAL -->
+    <div id="adsDetailsModal" class="hidden fixed inset-0 z-[10000] bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeAdsDetailsModal()">
+        <div class="glass-panel rounded-2xl border border-amber-500/40 max-w-2xl w-full shadow-2xl overflow-hidden">
+            <div class="p-4 bg-slate-900/90 border-b border-amber-500/25 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-sm font-extrabold text-amber-300" id="adsModalTitle">تفاصيل الحساب الإعلاني</div>
+                    <div class="text-[11px] font-mono text-slate-400" id="adsModalSubtitle">act_—</div>
+                </div>
+                <button type="button" onclick="closeAdsDetailsModal()" class="btn-tool bg-rose-900/30 hover:bg-rose-900/60 text-rose-200 border border-rose-700/40 px-3 py-1">✕</button>
+            </div>
+            <div id="adsModalBody" class="p-4 space-y-4 max-h-[75vh] overflow-y-auto"></div>
+        </div>
+    </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ TOAST NOTIFICATION CONTAINER -->
     <div id="toastContainer"></div>
@@ -694,12 +1009,14 @@
                 emptyAlert: "الرجاء لصق قائمة الحسابات أولاً!",
                 checking: "⏳ جارٍ الفحص الحي...",
                 tabLive: "🚀 لايف (فحص حي)",
+                tabAds: "📢 فحص الإعلانات والبيزنس",
                 tabDup: "🔄 إزالة التكرار",
                 tabPass: "🔑 هندسة الباسورد",
                 tabExcel: "📊 إكسل (Excel)",
                 tabSplit: "✂️ تقسيم الملفات",
                 tabFormat: "📋 تنسيق الحسابات",
                 btnLive: "🚀 بدء الفحص الحي",
+                btnAds: "📢 بدء فحص الإعلانات والبيزنس",
                 btnDup: "🔄 إزالة التكرار",
                 btnPass: "🔑 معالجة وهندسة الباسورد",
                 btnExcelToTxt: "📊 تحويل Excel ← TXT",
@@ -715,6 +1032,7 @@
                 modeLabel: {
                     FORMAT: "● FORMAT MODE",
                     LIVE: "● LIVE MODE",
+                    ADS: "● ADS & BUSINESS MANAGER MODE",
                     DUP: "● DUP MODE",
                     PASS: "● PASS MODE",
                     EXCEL: "● EXCEL MODE",
@@ -765,12 +1083,14 @@
                 emptyAlert: "Please paste your account list first!",
                 checking: "⏳ Checking accounts...",
                 tabLive: "🚀 LIVE Check",
+                tabAds: "📢 Ads & BM Check",
                 tabDup: "🔄 Deduplicate",
                 tabPass: "🔑 Passwords",
                 tabExcel: "📊 Excel Tool",
                 tabSplit: "✂️ Split Files",
                 tabFormat: "📋 Format Accounts",
                 btnLive: "🚀 Start Live Check",
+                btnAds: "📢 Start Ads & BM Check",
                 btnDup: "🔄 Deduplicate List",
                 btnPass: "🔑 Process Passwords",
                 btnExcelToTxt: "📊 Convert Excel ← TXT",
@@ -786,6 +1106,7 @@
                 modeLabel: {
                     FORMAT: "● FORMAT MODE",
                     LIVE: "● LIVE MODE",
+                    ADS: "● ADS & BUSINESS MANAGER MODE",
                     DUP: "● DUP MODE",
                     PASS: "● PASS MODE",
                     EXCEL: "● EXCEL MODE",
@@ -834,12 +1155,51 @@
         };
 
         // ═══════════════════════════════════════════════════════════════
-        // STATE
+        // STATE & HELPERS
         // ═══════════════════════════════════════════════════════════════
         let currentLang = 'ar';
-        let currentTab = 'FORMAT';
+        let currentTab = 'LIVE';
         let splitChunks = [];
         let inputElem = null;
+        let activeCheckAborted = false;
+        let formatDebounceTimer = null;
+
+        // Safe HTML escaping to prevent XSS / broken DOM from API error messages
+        function escHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function setProgress(done, total, statusText = '') {
+            const wrap = document.getElementById('checkProgressWrapper');
+            const bar = document.getElementById('checkProgressBar');
+            const txt = document.getElementById('checkProgressText');
+            const st = document.getElementById('checkProgressStatus');
+            if (!wrap || !bar || !txt) return;
+            wrap.classList.remove('hidden');
+            const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+            txt.textContent = `${done} / ${total} (${pct}%)`;
+            if (st && statusText) st.textContent = statusText;
+        }
+
+        function hideProgress() {
+            const wrap = document.getElementById('checkProgressWrapper');
+            const stopBtn = document.getElementById('stopCheckBtn');
+            if (wrap) wrap.classList.add('hidden');
+            if (stopBtn) stopBtn.classList.add('hidden');
+        }
+
+        function stopActiveCheck() {
+            activeCheckAborted = true;
+            const stopBtn = document.getElementById('stopCheckBtn');
+            if (stopBtn) stopBtn.disabled = true;
+            showToast(currentLang === 'ar' ? 'جارٍ إيقاف الفحص بعد الطلب الحالي...' : 'Stopping check after current request...', 'warning');
+        }
 
         // ═══════════════════════════════════════════════════════════════
         // TOAST NOTIFICATIONS (PRO UX)
@@ -866,7 +1226,7 @@
             }
 
             toast.classList.add(...borderClass.split(' '));
-            toast.innerHTML = `<span class="text-base">${icon}</span> <span class="flex-1">${message}</span>`;
+            toast.innerHTML = `<span class="text-base">${icon}</span> <span class="flex-1">${escHtml(message)}</span>`;
             container.appendChild(toast);
 
             setTimeout(() => {
@@ -883,7 +1243,7 @@
         // ═══════════════════════════════════════════════════════════════
         document.addEventListener('DOMContentLoaded', () => {
             inputElem = document.getElementById('rawInput');
-            setAppMode('FORMAT');
+            setAppMode('LIVE');
             applyLang();
             updateInputStats();
         });
@@ -899,6 +1259,14 @@
             const text = el.value.trim();
             const lines = text ? text.split('\n').filter(Boolean).length : 0;
             badge.textContent = currentLang === 'ar' ? `${lines.toLocaleString()} سطر` : `${lines.toLocaleString()} lines`;
+
+            // Honor instant auto-format promised in FORMAT mode (debounced to stay smooth)
+            if (currentTab === 'FORMAT' && text) {
+                clearTimeout(formatDebounceTimer);
+                formatDebounceTimer = setTimeout(() => {
+                    if (currentTab === 'FORMAT') runAccountFormatter(true);
+                }, 250);
+            }
         }
 
         function clearInput() {
@@ -943,7 +1311,7 @@
                 if (matches) {
                     count += matches.length;
                     matches.forEach(m => {
-                        const uidMatch = m.match(/(?:id=|profile\.php\?id=|\/people\/[^\/]+\/|\/)([0-9]{4,20})/i);
+                        const uidMatch = m.match(/(?:id=|profile\.php\?id=|\/people\/[^\/]+\/|\/)([0-9]{7,20})/i);
                         if (uidMatch && uidMatch[1] !== '1' && uidMatch[1] !== '4') {
                             extractedUids.push(uidMatch[1]);
                         }
@@ -955,23 +1323,24 @@
 
                 // 2. Remove any standalone token/part matching the ID that was inside the FB URL
                 extractedUids.forEach(uid => {
-                    const uidRegex = new RegExp('(?:^|[|:;,\\t\\s])' + uid + '(?=[|:;,\\t\\s]|$)', 'g');
-                    l = l.replace(uidRegex, '');
+                    const uidRegex = new RegExp('(^|[|:;,\\t\\s])' + uid + '(?=[|:;,\\t\\s]|$)', 'g');
+                    l = l.replace(uidRegex, '$1');
                 });
 
-                // 3. If line has an email AND a standalone Facebook UID (4-20 digits), remove that UID!
+                // 3. Only remove standalone numeric tokens that look like real Facebook UIDs (14-16 digits starting with 1000/615),
+                //    NEVER delete 7-13 digit phone numbers or numeric passwords like 12345678 / 01012345678!
                 const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(l);
                 if (hasEmail) {
                     let delim = '|';
                     if (l.includes('|')) delim = '|';
                     else if (l.includes('\t')) delim = '\t';
                     else if (l.includes(';')) delim = ';';
-                    else if (l.includes(':')) delim = ':';
                     else if (l.includes(',')) delim = ',';
+                    else if (l.includes(':')) delim = ':';
 
                     const parts = l.split(delim).map(p => p.trim());
                     if (parts.length > 2) {
-                        const filtered = parts.filter(p => !/^\d{4,20}$/.test(p));
+                        const filtered = parts.filter(p => !/^(?:1000\d{10,12}|615\d{10,12})$/.test(p));
                         if (filtered.length >= 2) {
                             l = filtered.join(delim);
                         }
@@ -1078,6 +1447,41 @@
             if (document.getElementById('passUnifiedLabel')) document.getElementById('passUnifiedLabel').innerHTML = `<span>🔐</span> <span>${D.passUnifiedLabel}</span>`;
             if (document.getElementById('formatOutLabel')) document.getElementById('formatOutLabel').textContent = D.formatOutLabel;
 
+            // Complete bilingual localization for ADS tab
+            const isAr = currentLang === 'ar';
+            const setTxt = (id, ar, en) => { const el = document.getElementById(id); if (el) el.textContent = isAr ? ar : en; };
+            setTxt('adsOptsTitle', '📢 إعدادات فحص الحسابات الإعلانية والبيزنس مانجر (Meta Graph API v19.0)', '📢 Ad Accounts & Business Manager Settings (Meta Graph API v19.0)');
+            setTxt('adsModeLabel', 'وضع الفحص:', 'Check Mode:');
+            setTxt('adsModeTokenAll', '🔑 بالتوكن: فحص البيزنس + الحسابات الإعلانية تلقائياً', '🔑 By Token: Fetch BMs + Ad Accounts automatically');
+            setTxt('adsModeAdIds', '💳 بالـ ID: فحص قائمة حسابات إعلانية محددة (act_...)', '💳 By ID: Check specific Ad Account IDs (act_...)');
+            setTxt('adsModeBmIds', '🏢 بالـ ID: فحص قائمة بيزنس مانجر محددة (BM IDs)', '🏢 By ID: Check specific Business Manager IDs');
+            setTxt('adsIncludeBizLabel', 'فحص البيزنس مانجر (BM)', 'Include Business Managers');
+            setTxt('adsIncludeAccLabel', 'فحص الحسابات الإعلانية', 'Include Ad Accounts');
+            setTxt('adsFetchSpendLabel', 'جلب إجمالي الإنفاق (Spend)', 'Fetch Spend Data');
+            setTxt('adsFetchPagesLabel', 'جلب كل الصفحات (Pagination)', 'Fetch All Pages');
+            setTxt('adsPeriodLabel', 'فترة الإنفاق:', 'Spend Period:');
+            setTxt('adsConcurrencyLabel', 'سرعة الفحص (طلبات متزامنة):', 'Concurrency:');
+            setTxt('adsExtractTokensLabel', 'استخراج التوكنات تلقائياً (EAA...)', 'Auto-Extract Tokens (EAA...)');
+            setTxt('stopCheckLabel', 'إيقاف الفحص', 'Stop Check');
+            setTxt('adsStatTotalLabel', '📢 إجمالي الحسابات', '📢 Total Accounts');
+            setTxt('adsStatActiveLabel', '✅ نشط (شغال)', '✅ Active');
+            setTxt('adsStatDisabledLabel', '🔴 معطل', '🔴 Disabled');
+            setTxt('adsStatUnsettledLabel', '⚠️ غير مسوى / مقيد', '⚠️ Unsettled / Restricted');
+            setTxt('adsStatBizLabel', '🏢 البيزنس مانجر', '🏢 Business Managers');
+            setTxt('adsStatErrorsLabel', '❌ أخطاء / توكن تالف', '❌ Errors / Bad Token');
+            setTxt('adsFilter-all', 'الكل', 'All');
+            setTxt('adsFilter-active', '✅ نشط', '✅ Active');
+            setTxt('adsFilter-disabled', '🔴 معطل', '🔴 Disabled');
+            setTxt('adsFilter-unsettled', '⚠️ غير مسوى / مقيد', '⚠️ Unsettled / Restricted');
+            setTxt('adsFilter-business', '🏢 البيزنس', '🏢 Businesses');
+            setTxt('adsFilter-errors', '❌ الأخطاء', '❌ Errors');
+            setTxt('adsCopyReportLabel', 'نسخ التقرير', 'Copy Report');
+            setTxt('adsDlActiveLabel', 'النشط TXT', 'Active TXT');
+            setTxt('adsAccTableTitle', '💳 الحسابات الإعلانية', '💳 Ad Accounts');
+            setTxt('adsBizTableTitle', '🏢 البيزنس مانجر (Business Managers)', '🏢 Business Managers');
+            const adsSearch = document.getElementById('adsSearchInput');
+            if (adsSearch) adsSearch.placeholder = isAr ? '🔍 بحث بالاسم / ID / البيزنس...' : '🔍 Search name / ID / BM...';
+
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 const key = currentLang === 'ar' ? btn.dataset.ar : btn.dataset.en;
                 if (key) btn.textContent = key;
@@ -1109,13 +1513,16 @@
             document.getElementById('formatOptions').classList.add('hidden');
             document.getElementById('passOptions').classList.add('hidden');
             document.getElementById('splitOptions').classList.add('hidden');
+            document.getElementById('adsOptions').classList.add('hidden');
             document.getElementById('actionBtnWrapper').classList.remove('hidden');
+            hideProgress();
 
             // Hide all output views
             document.getElementById('formatOutput').classList.add('hidden');
             document.getElementById('standardOutputs').classList.add('hidden');
             document.getElementById('excelOutput').classList.add('hidden');
             document.getElementById('splitOutput').classList.add('hidden');
+            document.getElementById('adsOutput').classList.add('hidden');
 
             // Stat boxes visibility (only for check/dedup modes)
             const showStats = ['LIVE', 'DUP', 'PASS'].includes(mode);
@@ -1131,6 +1538,12 @@
                 rawInputEl.placeholder = currentLang === 'ar'
                     ? "الصق قائمة الحسابات هنا... (مثال: email|pass|key أو email:pass:key أو روابط فيسبوك)"
                     : "Paste account list here... (e.g. email|pass|key or Facebook links)";
+            }
+            else if (mode === 'ADS') {
+                btn.innerHTML = D.btnAds;
+                document.getElementById('adsOptions').classList.remove('hidden');
+                document.getElementById('adsOutput').classList.remove('hidden');
+                updateAdsModeUI();
             }
             else if (mode === 'LIVE') {
                 btn.innerHTML = D.btnLive;
@@ -1180,6 +1593,7 @@
         function handleAction() {
             if (currentTab === 'FORMAT') runAccountFormatter();
             else if (currentTab === 'LIVE') startLiveCheck();
+            else if (currentTab === 'ADS') startAdsCheck();
             else if (currentTab === 'DUP') runOfflineDeduplication();
             else if (currentTab === 'PASS') processPasswords();
             else if (currentTab === 'EXCEL') exportTxtToExcelSheet();
@@ -1187,27 +1601,53 @@
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // ACCOUNT FORMATTER
+        // ACCOUNT FORMATTER (STRICT 2FA BASE32 & PASSWORD PRESERVATION)
         // ═══════════════════════════════════════════════════════════════
         function isLikely2FAKey(str) {
             if (!str) return false;
             const clean = str.trim();
+            // Reject if it contains lowercase letters or symbols (passwords almost always do)
+            if (/[a-z0189!@#$%^&*()_+=.\-,:;/?]/.test(clean)) return false;
             const noSpaces = clean.replace(/\s+/g, '');
-            if ((noSpaces.length === 16 || noSpaces.length === 24 || noSpaces.length === 32) && /^[A-Za-z0-9]+$/.test(noSpaces)) {
-                if (/^\d+$/.test(noSpaces)) return false;
-                return true;
+            // Real TOTP Base32 2FA keys only use A-Z and 2-7, typical lengths: 16, 20, 24, 26, 32
+            if (!/^[A-Z2-7]+$/.test(noSpaces)) return false;
+            if (![16, 20, 24, 26, 32].includes(noSpaces.length)) return false;
+            // If it contains spaces, groups should look like 4-char Base32 chunks (e.g. "ABCD EFGH IJKL MNOP")
+            if (clean.includes(' ')) {
+                const groups = clean.split(/\s+/);
+                if (!groups.every(g => g.length === 4 || g.length === 2 || g.length === 8)) return false;
             }
-            return false;
+            return true;
+        }
+
+        function isFacebookUidToken(str) {
+            if (!str) return false;
+            return /^(?:1000\d{10,12}|615\d{10,12})$/.test(str.trim());
         }
 
         function extractCleanIdentifier(str) {
             if (!str) return '';
             let clean = str.trim();
-            // If it's a facebook link or contains facebook.com, strip it completely!
             if (/facebook\.com/i.test(clean) || /profile\.php/i.test(clean)) {
                 return '';
             }
             return clean;
+        }
+
+        function splitLineSmart(line) {
+            // Avoid splitting on ":" inside http:// or https://
+            const hasUrlColon = /https?:\/\//i.test(line);
+            let delim = '|';
+            if (line.includes('|')) delim = '|';
+            else if (line.includes('\t')) delim = '\t';
+            else if (line.includes(';')) delim = ';';
+            else if (line.includes(',')) delim = ',';
+            else if (line.includes(':') && !hasUrlColon) delim = ':';
+            else if (line.includes(':')) {
+                const safeLine = line.replace(/(https?):\/\//gi, '$1__PROTO__');
+                return safeLine.split(':').map(p => p.replace(/__PROTO__/g, '://').trim()).filter(Boolean);
+            }
+            return line.split(delim).map(p => p.trim()).filter(Boolean);
         }
 
         function parseAccountsFromText(raw, unifiedPass, forceUnified, autoCleanFb) {
@@ -1219,7 +1659,14 @@
                 textToParse = cleanFacebookUrlsFromText(textToParse).cleanedText;
             }
 
-            const hasLabels = /(?:📧|Email|UID|User|Account|🔒|Pass|🔑|Key|2FA)\s*[:=]/i.test(textToParse);
+            const emailLabelRe = /^(?:[•\-*]\s*)?(?:(?:📧\s*)?E-?mail|Mail|User(?:name)?|UID|ID|Account|البريد|الإيميل|الايميل|الحساب)\s*[:=]\s*(.*)$/i;
+            const passLabelRe = /^(?:[•\-*]\s*)?(?:(?:🔒\s*)?Pass(?:word)?|Pwd|PW|كلمة\s*(?:السر|المرور)|الباسورد|باسورد|الرقم\s*السري|الرمز)\s*[:=]\s*(.*)$/i;
+            const keyLabelRe = /^(?:[•\-*]\s*)?(?:(?:🔑\s*)?Key|2FA(?:\s*Key)?|TOTP|Secret|المفتاح|مفتاح|كود(?:\s*2FA)?)\s*[:=]\s*(.*)$/i;
+
+            const hasLabels = textToParse.split('\n').some(l => {
+                const t = l.trim();
+                return emailLabelRe.test(t) || passLabelRe.test(t) || keyLabelRe.test(t);
+            });
 
             if (hasLabels) {
                 const lines = textToParse.split('\n');
@@ -1229,24 +1676,23 @@
                     const line = l.trim();
                     if (!line) continue;
 
-                    const isEmailLine = /(?:(?:📧\s*)?Email|User|UID|Account|البريد|الإيميل)\s*[:=]\s*(.+)/i.test(line);
-                    const isPassLine = /(?:(?:🔒\s*)?Pass(?:word)?|كلمة\s*(?:السر|المرور)|الباسورد)\s*[:=]\s*(.+)/i.test(line);
-                    const isKeyLine = /(?:(?:🔑\s*)?Key|2FA|المفتاح|كود)\s*[:=]\s*(.+)/i.test(line);
+                    const mEmail = line.match(emailLabelRe);
+                    const mPass = line.match(passLabelRe);
+                    const mKey = line.match(keyLabelRe);
 
-                    if (isEmailLine) {
-                        const match = line.match(/(?:(?:📧\s*)?Email|User|UID|Account|البريد|الإيميل)\s*[:=]\s*(.+)/i);
+                    if (mEmail) {
                         if (current && (current.email || current.pass || current.key)) {
                             accounts.push(current);
                         }
-                        const idVal = match ? match[1].trim() : '';
+                        const idVal = (mEmail[1] || '').trim();
                         current = { email: autoCleanFb ? extractCleanIdentifier(idVal) : idVal, pass: '', key: '' };
-                    } else if (isPassLine && current) {
-                        const match = line.match(/(?:(?:🔒\s*)?Pass(?:word)?|كلمة\s*(?:السر|المرور)|الباسورد)\s*[:=]\s*(.+)/i);
-                        if (match) current.pass = match[1].trim();
-                    } else if (isKeyLine && current) {
-                        const match = line.match(/(?:(?:🔑\s*)?Key|2FA|المفتاح|كود)\s*[:=]\s*(.+)/i);
-                        if (match) current.key = match[1].trim();
-                    } else if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(line)) {
+                    } else if (mPass) {
+                        if (!current) current = { email: '', pass: '', key: '' };
+                        current.pass = (mPass[1] || '').trim();
+                    } else if (mKey) {
+                        if (!current) current = { email: '', pass: '', key: '' };
+                        current.key = (mKey[1] || '').trim();
+                    } else if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(line)) {
                         if (current && (current.email || current.pass || current.key)) accounts.push(current);
                         current = { email: line.trim(), pass: '', key: '' };
                     }
@@ -1269,91 +1715,75 @@
 
             const lines = textToParse.split('\n').map(l => l.trim()).filter(Boolean);
             const fieldOrder = document.getElementById('formatFieldOrder') ? document.getElementById('formatFieldOrder').value : 'uid|pass|key';
+            const emailExactRe = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
             lines.forEach(line => {
-                let delim = '|';
-                if (line.includes('|')) delim = '|';
-                else if (line.includes('\t')) delim = '\t';
-                else if (line.includes(';')) delim = ';';
-                else if (line.includes(':')) delim = ':';
-                else if (line.includes(',')) delim = ',';
-
-                let rawParts = line.split(delim).map(p => p.trim()).filter(Boolean);
+                let rawParts = splitLineSmart(line);
                 if (rawParts.length === 0) return;
 
-                // 1. Filter out any facebook URLs or cookie parts
+                // 1. Filter out Facebook URLs or cookie parts only (never touch passwords!)
                 rawParts = rawParts.filter(p => !/facebook\.com/i.test(p) && !/profile\.php/i.test(p) && !["c_user=", "datr=", "xs=", "fr="].some(k => p.includes(k)));
                 if (rawParts.length === 0) return;
 
-                // 2. If line has an email AND also a numeric Facebook UID (4-20 digits), remove that numeric UID!
-                const emailIdx = rawParts.findIndex(p => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(p));
+                // 2. If line has an email AND a real Facebook UID (14-16 digits starting with 1000/615), remove that UID (preserve phone passwords!)
+                const emailIdx = rawParts.findIndex(p => emailExactRe.test(p));
                 if (emailIdx !== -1 && rawParts.length > 2) {
-                    rawParts = rawParts.filter((p, idx) => {
-                        if (idx !== emailIdx && /^\d{4,20}$/.test(p)) {
-                            return false; // remove FB ID
-                        }
-                        return true;
-                    });
+                    rawParts = rawParts.filter((p, idx) => !(idx !== emailIdx && isFacebookUidToken(p)));
                 }
 
                 let email = '';
                 let pass = '';
                 let key = '';
 
-                // If email exists in parts, use it as email
-                const foundEmailIdx = rawParts.findIndex(p => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(p));
-                if (foundEmailIdx !== -1) {
-                    email = rawParts[foundEmailIdx];
-                    const remaining = rawParts.filter((_, i) => i !== foundEmailIdx);
+                const foundEmailIdx = rawParts.findIndex(p => emailExactRe.test(p));
+                const assignRemaining = (remaining) => {
+                    if (remaining.length === 0) return;
+                    if (fieldOrder === 'uid|pass') {
+                        pass = remaining[0] || '';
+                        return;
+                    }
+                    if (fieldOrder === 'uid|key') {
+                        key = remaining[0] || '';
+                        return;
+                    }
                     if (remaining.length === 1) {
                         if (isLikely2FAKey(remaining[0])) {
                             key = remaining[0];
-                            pass = unifiedPass || '';
                         } else {
                             pass = remaining[0];
                         }
-                    } else if (remaining.length >= 2) {
-                        if (fieldOrder === 'uid|key|pass') {
+                        return;
+                    }
+                    // remaining.length >= 2
+                    if (fieldOrder === 'uid|key|pass') {
+                        // Respect uid|key|pass, but swap safely if the first is obviously NOT a 2FA key and the second IS
+                        if (!isLikely2FAKey(remaining[0]) && isLikely2FAKey(remaining[1])) {
+                            pass = remaining[0];
+                            key = remaining[1];
+                        } else {
                             key = remaining[0];
                             pass = remaining[1];
+                        }
+                    } else {
+                        // Default uid|pass|key: smartly detect if a real Base32 2FA key exists in remaining
+                        const keyIdx = remaining.findIndex(p => isLikely2FAKey(p));
+                        if (keyIdx !== -1) {
+                            key = remaining[keyIdx];
+                            const other = remaining.filter((_, i) => i !== keyIdx);
+                            pass = other[0] || '';
                         } else {
                             pass = remaining[0];
-                            for (let i = 1; i < remaining.length; i++) {
-                                const p = remaining[i];
-                                if (!key && isLikely2FAKey(p)) {
-                                    key = p;
-                                } else if (!key && i === 1) {
-                                    key = p;
-                                }
-                            }
+                            key = remaining[1] || '';
                         }
                     }
+                };
+
+                if (foundEmailIdx !== -1) {
+                    email = rawParts[foundEmailIdx];
+                    assignRemaining(rawParts.filter((_, i) => i !== foundEmailIdx));
                 } else {
-                    // No email pattern, first part is UID/User
                     email = rawParts[0] || '';
-                    if (rawParts.length === 2) {
-                        if (isLikely2FAKey(rawParts[1])) {
-                            key = rawParts[1];
-                            pass = unifiedPass || '';
-                        } else {
-                            pass = rawParts[1];
-                        }
-                    } else if (rawParts.length >= 3) {
-                        if (fieldOrder === 'uid|key|pass') {
-                            key = rawParts[1];
-                            pass = rawParts[2];
-                        } else {
-                            pass = rawParts[1];
-                            for (let i = 2; i < rawParts.length; i++) {
-                                const p = rawParts[i];
-                                if (!key && isLikely2FAKey(p)) {
-                                    key = p;
-                                } else if (!key && i === 2) {
-                                    key = p;
-                                }
-                            }
-                        }
-                    }
+                    assignRemaining(rawParts.slice(1));
                 }
 
                 if (forceUnified && unifiedPass) {
@@ -1368,11 +1798,11 @@
             return accounts;
         }
 
-        function runAccountFormatter() {
+        function runAccountFormatter(silent = false) {
             const rawEl = inputElem || document.getElementById('rawInput');
             const raw = rawEl ? rawEl.value.trim() : '';
             if (!raw) {
-                showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+                if (!silent) showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
                 return;
             }
 
@@ -1391,7 +1821,7 @@
 
             const accounts = parseAccountsFromText(raw, unifiedPass, forceUnified, autoCleanFb);
             if (!accounts.length) {
-                showToast(currentLang === 'ar' ? 'لم يتم العثور على حسابات صالحة!' : 'No valid accounts found!', 'error');
+                if (!silent) showToast(currentLang === 'ar' ? 'لم يتم العثور على حسابات صالحة!' : 'No valid accounts found!', 'error');
                 return;
             }
 
@@ -1441,7 +1871,9 @@
             if (badge) {
                 badge.textContent = currentLang === 'ar' ? `✓ ${accounts.length} حساب منسق` : `✓ ${accounts.length} formatted`;
             }
-            showToast(currentLang === 'ar' ? `تم تنسيق ${accounts.length} حساب بنجاح!` : `Formatted ${accounts.length} accounts!`, 'success');
+            if (!silent) {
+                showToast(currentLang === 'ar' ? `تم تنسيق ${accounts.length} حساب بنجاح!` : `Formatted ${accounts.length} accounts!`, 'success');
+            }
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -1501,8 +1933,21 @@
             if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
 
             const btn = document.getElementById('actionBtn');
+            const stopBtn = document.getElementById('stopCheckBtn');
+            activeCheckAborted = false;
             btn.innerHTML = DICTIONARY[currentLang].checking;
             btn.disabled = true;
+            if (stopBtn) { stopBtn.classList.remove('hidden'); stopBtn.disabled = false; }
+
+            // Reset counters & outputs cleanly at start of every run
+            document.getElementById('countBoxLive').innerText = 0;
+            document.getElementById('countBoxDead').innerText = 0;
+            document.getElementById('countBoxBad').innerText = 0;
+            document.getElementById('countBoxDups').innerText = 0;
+            document.getElementById('outputLive').value = '';
+            document.getElementById('outputDead').value = '';
+            document.getElementById('outputBad').value = '';
+            document.getElementById('outputDups').value = '';
 
             const rawLines = raw.split('\n').map(l => l.trim()).filter(Boolean);
             const seen = new Set();
@@ -1511,7 +1956,8 @@
 
             rawLines.forEach(line => {
                 const { uid } = getUidFast(line);
-                const key = uid || line;
+                const emailMatch = line.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                const key = uid || (emailMatch ? emailMatch[0].toLowerCase() : line);
                 if (seen.has(key)) dups.push(line);
                 else { seen.add(key); uniqueLines.push(line); }
             });
@@ -1519,25 +1965,27 @@
             document.getElementById('countBoxDups').innerText = dups.length;
             document.getElementById('outputDups').value = dups.join('\n');
 
-            const CONCURRENCY_LIMIT = 25;
-            const DELAY_BETWEEN_REQUESTS = 15;
-            const live = [], dead = [], bad = [];
+            const CONCURRENCY_LIMIT = 15;
+            const DELAY_BETWEEN_REQUESTS = 20;
+            const live = [], dead = [], bad = [], errors = [];
             let idx = 0;
+            let done = 0;
             let consecutiveBlocks = 0;
 
+            setProgress(0, uniqueLines.length, currentLang === 'ar' ? 'جارٍ الفحص...' : 'Checking...');
+
             async function worker() {
-                while (idx < uniqueLines.length) {
+                while (idx < uniqueLines.length && !activeCheckAborted) {
                     const currentIndex = idx++;
                     const currentLine = uniqueLines[currentIndex];
                     if (DELAY_BETWEEN_REQUESTS > 0) await sleep(DELAY_BETWEEN_REQUESTS);
                     let res = await checkAccountClient(currentLine);
-                    if (res.status === 'RATE_LIMITED' || res.status === 'NET_ERROR') {
+                    if ((res.status === 'RATE_LIMITED' || res.status === 'NET_ERROR') && !activeCheckAborted) {
                         consecutiveBlocks++;
                         if (consecutiveBlocks >= 4) {
-                            btn.innerHTML = currentLang === 'ar' ? "⏳ تبريد حظر فيسبوك (3 ثوانٍ)..." : "⏳ Facebook rate limit cooldown...";
+                            setProgress(done, uniqueLines.length, currentLang === 'ar' ? '⏳ تبريد حظر فيسبوك (3 ثوانٍ)...' : '⏳ Rate limit cooldown (3s)...');
                             await sleep(3000);
                             consecutiveBlocks = 0;
-                            btn.innerHTML = DICTIONARY[currentLang].checking;
                         }
                         res = await checkAccountClient(currentLine);
                     } else {
@@ -1545,11 +1993,14 @@
                     }
                     if (res.status === 'LIVE') live.push(res.line);
                     else if (res.status === 'BAD_COOKIE') bad.push(res.line);
+                    else if (res.status === 'NET_ERROR' || res.status === 'RATE_LIMITED') errors.push(`[${res.status}] ${res.line}`);
                     else dead.push(res.line);
 
+                    done++;
                     document.getElementById('countBoxLive').innerText = live.length;
                     document.getElementById('countBoxDead').innerText = dead.length;
-                    document.getElementById('countBoxBad').innerText = bad.length;
+                    document.getElementById('countBoxBad').innerText = bad.length + errors.length;
+                    setProgress(done, uniqueLines.length, currentLang === 'ar' ? `لايف: ${live.length} | ميت: ${dead.length} | أخطاء: ${errors.length}` : `Live: ${live.length} | Dead: ${dead.length} | Net Err: ${errors.length}`);
                 }
             }
 
@@ -1558,15 +2009,21 @@
 
             document.getElementById('outputLive').value = live.join('\n');
             document.getElementById('outputDead').value = dead.join('\n');
-            document.getElementById('outputBad').value = bad.join('\n');
+            document.getElementById('outputBad').value = [...bad, ...errors].join('\n');
 
             btn.disabled = false;
             btn.innerHTML = DICTIONARY[currentLang].btnLive;
-            showToast(currentLang === 'ar' ? `اكتمل الفحص: ${live.length} لايف، ${dead.length} ميت` : `Check completed: ${live.length} live, ${dead.length} dead`, 'success');
+            if (stopBtn) stopBtn.classList.add('hidden');
+            showToast(
+                currentLang === 'ar'
+                    ? `${activeCheckAborted ? 'تم إيقاف الفحص' : 'اكتمل الفحص'}: ${live.length} لايف، ${dead.length} ميت، ${bad.length} كوكي خطأ، ${errors.length} خطأ شبكة`
+                    : `${activeCheckAborted ? 'Stopped' : 'Done'}: ${live.length} live, ${dead.length} dead, ${bad.length} bad cookie, ${errors.length} net errors`,
+                activeCheckAborted ? 'warning' : 'success'
+            );
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // DEDUPLICATION
+        // DEDUPLICATION (SUPPORTS UID, COOKIE & EMAIL FALLBACK)
         // ═══════════════════════════════════════════════════════════════
         function runOfflineDeduplication() {
             const rawEl = inputElem || document.getElementById('rawInput');
@@ -1581,9 +2038,11 @@
 
             lines.forEach(line => {
                 const { uid } = getUidFast(line);
-                if (!uid) { noUid.push(line); return; }
-                if (seen.has(uid)) dups.push(line);
-                else { seen.add(uid); unique.push(line); }
+                const emailMatch = line.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                const key = uid || (emailMatch ? emailMatch[0].toLowerCase() : null);
+                if (!key) { noUid.push(line); return; }
+                if (seen.has(key)) dups.push(line);
+                else { seen.add(key); unique.push(line); }
             });
 
             document.getElementById('outputLive').value = unique.join('\n');
@@ -1759,11 +2218,13 @@
 
             if (typeof JSZip === 'undefined') {
                 splitChunks.forEach((chunk, i) => {
-                    const blob = new Blob([chunk.join('\n')], { type: 'text/plain' });
+                    const blob = new Blob([chunk.join('\n')], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
+                    a.href = url;
                     a.download = `AccountVault_Part_${i + 1}.txt`;
                     a.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
                 });
                 return;
             }
@@ -1774,11 +2235,966 @@
             });
 
             const blob = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
+            a.href = url;
             a.download = `AccountVault_Split_${splitChunks.length}parts.zip`;
             a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast(currentLang === 'ar' ? 'تم تجهيز وتحميل ملف ZIP' : 'ZIP downloaded', 'success');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // META ADS & BUSINESS MANAGER API ENGINE (FROM YASSEN PS v2.3.1)
+        // ═══════════════════════════════════════════════════════════════
+        const META_GRAPH_VERSION = 'v19.0';
+        const META_SPECIAL_CCY = ['CLP', 'COP', 'CRC', 'HUF', 'ISK', 'IDR', 'JPY', 'KRW', 'PYG', 'TWD', 'VND'];
+
+        const META_STATUS_MAP = {
+            1: 'Active',
+            2: 'Disabled',
+            3: 'UNSETTLED',
+            7: 'Pending Review',
+            8: 'Pending Settlement',
+            9: 'Restricted',
+            100: 'Pending Closure',
+            101: 'Closed'
+        };
+
+        const META_DISABLE_REASONS = {
+            0: 'None',
+            1: 'Ads Integrity Policy',
+            2: 'Ads IP Review',
+            3: 'Risk Payment',
+            4: 'Gray Account Shut Down',
+            5: 'Ads AFC Review',
+            6: 'Business Integrity RAR',
+            7: 'Permanent Close',
+            8: 'Unused Reseller Account',
+            9: 'Unused Account',
+            10: 'Umbrella Ad Account',
+            11: 'Business Manager Integrity Policy',
+            12: 'Misrepresented Ad Account',
+            13: 'AOAB Deshare Legal Entity',
+            14: 'CTX Thread Review'
+        };
+
+        // Rate Limiter ported from YASSEN PS core-e63b.js
+        const AdsRateLimiter = {
+            _lastCall: 0,
+            _minInterval: 120,
+            _burstCount: 0,
+            _burstLimit: 8,
+            _burstResetMs: 2000,
+            _lastBurstReset: Date.now(),
+            async wait() {
+                const now = Date.now();
+                if (now - this._lastBurstReset > this._burstResetMs) {
+                    this._burstCount = 0;
+                    this._lastBurstReset = now;
+                }
+                this._burstCount++;
+                if (this._burstCount > this._burstLimit) {
+                    await sleep(800);
+                    this._burstCount = 0;
+                    this._lastBurstReset = Date.now();
+                }
+                const elapsed = now - this._lastCall;
+                const waitTime = Math.max(0, this._minInterval - elapsed);
+                if (waitTime > 0) await sleep(waitTime);
+                this._lastCall = Date.now();
+            }
+        };
+
+        const adsState = {
+            accounts: [],
+            businesses: [],
+            errors: [],
+            filter: 'all',
+            sortKey: '',
+            sortDir: 'desc',
+            lastSavedAt: 0,
+            seenAccountIds: new Set(),
+            seenBizIds: new Set()
+        };
+
+        const ADS_CACHE_KEY = 'accountvault_ads_cache_v1';
+
+        function saveAdsResultsCache() {
+            try {
+                // Never persist raw access tokens in localStorage for security
+                const payload = {
+                    savedAt: Date.now(),
+                    accounts: adsState.accounts.map(({ tokenUsed, ...rest }) => rest),
+                    businesses: adsState.businesses,
+                    errors: adsState.errors.slice(0, 200)
+                };
+                localStorage.setItem(ADS_CACHE_KEY, JSON.stringify(payload));
+                adsState.lastSavedAt = payload.savedAt;
+            } catch (e) { }
+        }
+
+        function loadAdsResultsCache() {
+            try {
+                const raw = localStorage.getItem(ADS_CACHE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (!data || (!Array.isArray(data.accounts) && !Array.isArray(data.businesses))) return;
+                adsState.accounts = data.accounts || [];
+                adsState.businesses = data.businesses || [];
+                adsState.errors = data.errors || [];
+                adsState.lastSavedAt = data.savedAt || 0;
+                adsState.seenAccountIds = new Set(adsState.accounts.map(a => a.id));
+                adsState.seenBizIds = new Set(adsState.businesses.map(b => b.id));
+                renderAdsResults();
+            } catch (e) { }
+        }
+
+        function clearSavedAdsResults() {
+            try { localStorage.removeItem(ADS_CACHE_KEY); } catch (e) { }
+            adsState.accounts = [];
+            adsState.businesses = [];
+            adsState.errors = [];
+            adsState.lastSavedAt = 0;
+            adsState.seenAccountIds.clear();
+            adsState.seenBizIds.clear();
+            renderAdsResults();
+            showToast(currentLang === 'ar' ? 'تم مسح النتائج المحفوظة بنجاح' : 'Saved results cleared', 'info');
+        }
+
+        function sortAdsBy(key) {
+            if (adsState.sortKey === key) {
+                adsState.sortDir = adsState.sortDir === 'desc' ? 'asc' : 'desc';
+            } else {
+                adsState.sortKey = key;
+                adsState.sortDir = (key === 'name' || key === 'status') ? 'asc' : 'desc';
+            }
+            renderAdsResults();
+        }
+
+        function renderAdsSmartAlerts() {
+            const box = document.getElementById('adsSmartAlerts');
+            if (!box) return;
+            if (!adsState.accounts.length && !adsState.businesses.length) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            const isAr = currentLang === 'ar';
+            const noPM = adsState.accounts.filter(a => a.primaryPM === 'No PM').length;
+            const disabledAcc = adsState.accounts.filter(a => ['Disabled', 'Closed', 'Pending Closure'].includes(a.status)).length;
+            const disabledBM = adsState.businesses.filter(b => b.isDisabled).length;
+            const totalSpendUSD = adsState.accounts.reduce((sum, a) => {
+                const ratio = Number(a.ratio) > 0 ? Number(a.ratio) : 1;
+                return sum + (Number(a.totalSpending) || 0) / (a.currency === 'USD' ? 1 : ratio);
+            }, 0);
+
+            const pills = [];
+            pills.push(`<span class="ads-badge ads-badge-gold">💰 ${isAr ? 'إجمالي الإنفاق التقريبي:' : 'Est. Total Spend:'} $${adsFormatNum(totalSpendUSD.toFixed(2))}</span>`);
+            if (noPM > 0) pills.push(`<span class="ads-badge ads-badge-amber">⚠️ ${noPM} ${isAr ? 'بدون وسيلة دفع (No PM)' : 'No PM'}</span>`);
+            if (disabledAcc > 0) pills.push(`<span class="ads-badge ads-badge-red">🔴 ${disabledAcc} ${isAr ? 'حساب معطل' : 'Disabled Ads'}</span>`);
+            if (disabledBM > 0) pills.push(`<span class="ads-badge ads-badge-red">🏢 ${disabledBM} ${isAr ? 'بيزنس معطل/Integrity' : 'Disabled BM'}</span>`);
+            if (!noPM && !disabledAcc && !disabledBM) {
+                pills.push(`<span class="ads-badge ads-badge-green">✅ ${isAr ? 'كل الحسابات والبيزنس بحالة ممتازة' : 'All accounts & BMs healthy'}</span>`);
+            }
+            const stamp = adsState.lastSavedAt
+                ? `<span class="text-[10px] font-mono text-slate-400">${isAr ? 'آخر حفظ:' : 'Saved:'} ${new Date(adsState.lastSavedAt).toLocaleTimeString()}</span>`
+                : '';
+            box.innerHTML = `<div class="flex items-center gap-2 flex-wrap">${pills.join('')}</div>${stamp}`;
+        }
+
+        function showAdsDetailsModal(accountId) {
+            const acc = adsState.accounts.find(a => a.id === String(accountId));
+            if (!acc) return;
+            const modal = document.getElementById('adsDetailsModal');
+            const title = document.getElementById('adsModalTitle');
+            const sub = document.getElementById('adsModalSubtitle');
+            const body = document.getElementById('adsModalBody');
+            if (!modal || !body) return;
+
+            title.textContent = acc.name;
+            sub.textContent = `act_${acc.id}`;
+            const isAr = currentLang === 'ar';
+            const item = (lbl, val) => `<div class="glass-card rounded-xl p-2.5"><div class="text-[10px] text-slate-400 mb-1">${lbl}</div><div class="text-xs font-bold text-slate-100 break-words">${val}</div></div>`;
+
+            body.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    ${item(isAr ? 'الحالة' : 'Status', adsStatusBadge(acc.status))}
+                    ${item(isAr ? 'سبب التعطيل' : 'Disable Reason', escHtml(acc.disableReason || '—'))}
+                    ${item(isAr ? 'العملة' : 'Currency', `<span class="font-mono text-amber-300">${escHtml(acc.currency)}</span>`)}
+                    ${item(isAr ? 'الرصيد' : 'Balance', adsFormatMoney(acc.balance, acc.currency, acc.ratio))}
+                    ${item(isAr ? 'الحد (Threshold)' : 'Threshold', adsFormatMoney(acc.threshold, acc.currency, acc.ratio))}
+                    ${item(isAr ? 'الحد اليومي' : 'Daily Limit', adsFormatMoney(acc.dailyLimit, acc.currency, acc.ratio))}
+                    ${item(isAr ? 'سقف الإنفاق (Spend Cap)' : 'Spend Cap', adsFormatMoney(acc.spendCap, acc.currency, acc.ratio))}
+                    ${item(isAr ? 'إجمالي الإنفاق' : 'Total Spend', adsFormatMoney(acc.totalSpending, acc.currency, acc.ratio))}
+                    ${item(isAr ? 'إنفاق الفترة' : 'Period Spend', adsFormatMoney(acc.periodSpending, acc.currency, acc.ratio))}
+                    ${item(isAr ? 'وسيلة الدفع (PM)' : 'Primary PM', `<span class="${acc.primaryPM === 'No PM' ? 'text-rose-400' : 'text-emerald-300'}">${escHtml(acc.primaryPM)}</span>`)}
+                    ${item('Tier', `<span class="ads-badge ads-badge-blue">${escHtml(acc.tier)}</span>`)}
+                    ${item(isAr ? 'النوع / البيزنس' : 'Type / Business', `${escHtml(acc.type)} — ${escHtml(acc.business)}`)}
+                    ${item('Business ID', `<span class="font-mono">${escHtml(acc.businessId || 'N/A')}</span>`)}
+                    ${item(isAr ? 'تاريخ الإنشاء' : 'Created', `<span class="font-mono">${escHtml(acc.createdTime ? acc.createdTime.slice(0, 10) : 'N/A')}</span>`)}
+                    ${item(isAr ? 'العمر' : 'Age', escHtml(adsFormatAge(acc.createdTime)))}
+                </div>
+                <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-violet-800/30">
+                    <a href="https://business.facebook.com/billing_hub/?asset_id=${encodeURIComponent(acc.id)}" target="_blank" rel="noopener" class="btn-tool bg-amber-900/30 hover:bg-amber-900/60 text-amber-200 border border-amber-600/40">💳 Billing Hub</a>
+                    <a href="https://business.facebook.com/adsmanager/manage?act=${encodeURIComponent(acc.id)}" target="_blank" rel="noopener" class="btn-tool bg-blue-900/30 hover:bg-blue-900/60 text-blue-200 border border-blue-600/40">📊 Ads Manager</a>
+                    ${acc.businessId ? `<a href="https://business.facebook.com/settings?business_id=${encodeURIComponent(acc.businessId)}" target="_blank" rel="noopener" class="btn-tool bg-indigo-900/30 hover:bg-indigo-900/60 text-indigo-200 border border-indigo-600/40">⚙️ BM Settings</a>` : ''}
+                    <button type="button" onclick="copyAdsAccountDetails('${escHtml(acc.id)}')" class="btn-tool bg-violet-900/30 hover:bg-violet-900/60 text-violet-200 border border-violet-600/40">📋 ${isAr ? 'نسخ التفاصيل' : 'Copy Details'}</button>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdsDetailsModal() {
+            const modal = document.getElementById('adsDetailsModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function copyAdsAccountDetails(accountId) {
+            const acc = adsState.accounts.find(a => a.id === String(accountId));
+            if (!acc) return;
+            const txt = `Account: ${acc.name}\nID: ${acc.id}\nStatus: ${acc.status}${acc.disableReason ? ' (' + acc.disableReason + ')' : ''}\nBalance: ${acc.balance} ${acc.currency}\nThreshold: ${acc.threshold} ${acc.currency}\nDaily Limit: ${acc.dailyLimit} ${acc.currency}\nTotal Spend: ${acc.totalSpending} ${acc.currency}\nPrimary PM: ${acc.primaryPM}\nTier: ${acc.tier}\nBusiness: ${acc.business} (${acc.businessId || 'N/A'})`;
+            await copyTextDirect(txt);
+        }
+
+        async function refreshSingleAdAccount(accountId) {
+            const idx = adsState.accounts.findIndex(a => a.id === String(accountId));
+            if (idx === -1) return;
+            const acc = adsState.accounts[idx];
+            const token = acc.tokenUsed || (document.getElementById('adsSharedToken')?.value || '').trim();
+            if (!token) {
+                return showToast(currentLang === 'ar' ? 'ضع التوكن المشترك أو أعد الفحص لتحديث هذا الحساب' : 'Enter shared token or re-run check to refresh this account', 'warning');
+            }
+            const accFields = 'account_id,name,account_status,disable_reason,currency,balance,account_currency_ratio_to_usd,adtrust_dsl,spend_cap,business,adspaymentcycle,funding_source_details,created_time,is_personal,is_new_advertiser,is_tier_0,is_tier_1,is_tier_0_full,is_tier_restricted';
+            try {
+                const rawAcc = await metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/act_${acc.id}?fields=${encodeURIComponent(accFields)}&access_token=${encodeURIComponent(token)}`);
+                const updated = processMetaAdAccount(rawAcc, acc.sourceLabel, token, acc.businessId ? { id: acc.businessId, name: acc.business } : null);
+                if (document.getElementById('adsFetchSpend')?.checked) {
+                    const sp = await fetchAdAccountSpend(updated.id, token, document.getElementById('adsSpendPeriod')?.value || 'today');
+                    updated.totalSpending = sp.total;
+                    updated.periodSpending = sp.periodVal;
+                } else {
+                    updated.totalSpending = acc.totalSpending;
+                    updated.periodSpending = acc.periodSpending;
+                }
+                adsState.accounts[idx] = updated;
+                saveAdsResultsCache();
+                renderAdsResults();
+                showToast(currentLang === 'ar' ? `تم تحديث الحساب ${updated.id}` : `Refreshed account ${updated.id}`, 'success');
+            } catch (err) {
+                showToast(`act_${acc.id}: ${err.message}`, 'error');
+            }
+        }
+
+        function exportAdsStatusTxt(statusFilter) {
+            const list = adsState.accounts.filter(a => statusFilter === 'active' ? a.status === 'Active' : true);
+            if (!list.length) {
+                return showToast(currentLang === 'ar' ? 'لا توجد حسابات نشطة للتصدير!' : 'No active accounts to export!', 'warning');
+            }
+            const text = list.map(a => `${a.id}|${a.name}|${a.status}|${a.balance} ${a.currency}|PM:${a.primaryPM}|${a.business}`).join('\n');
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AccountVault_Ads_${statusFilter}_${new Date().toISOString().slice(0, 10)}.txt`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(currentLang === 'ar' ? `تم تحميل ${list.length} حساب نشط` : `Downloaded ${list.length} active accounts`, 'success');
+        }
+
+        function adsCoverCurrency(num, currency) {
+            num = Number(num);
+            if (isNaN(num)) return 0;
+            if (currency === 'round') return Math.round((num + Number.EPSILON) * 100) / 100;
+            const div = META_SPECIAL_CCY.includes(currency) ? 1 : 100;
+            return Math.round((num / div + Number.EPSILON) * 100) / 100;
+        }
+
+        function adsFormatNum(n) {
+            return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function adsFormatMoney(amount, ccy, ratio) {
+            const safeCcy = escHtml(ccy || 'USD');
+            let html = `<div class="font-mono font-bold whitespace-nowrap">${adsFormatNum(amount)} ${safeCcy}</div>`;
+            if (ccy && ccy !== 'USD' && ratio && Number(ratio) !== 1 && Number(ratio) > 0) {
+                const usd = Number((Number(amount) / Number(ratio)).toFixed(2));
+                html += `<div class="text-[10px] text-slate-400 font-mono">≈ $${adsFormatNum(usd)}</div>`;
+            }
+            return html;
+        }
+
+        function adsFormatAge(ct) {
+            if (!ct) return 'N/A';
+            const created = new Date(ct).getTime();
+            if (isNaN(created)) return 'N/A';
+            const d = Math.floor(Math.max(0, Date.now() - created) / 86400000);
+            if (d < 1) return currentLang === 'ar' ? 'اليوم' : 'Today';
+            if (d < 30) return currentLang === 'ar' ? `${d} يوم` : `${d}d`;
+            const mo = Math.floor(d / 30);
+            if (mo < 12) return currentLang === 'ar' ? `${mo} شهر` : `${mo}mo`;
+            return currentLang === 'ar' ? `${Math.floor(d / 365)} سنة` : `${Math.floor(d / 365)}y`;
+        }
+
+        function adsStatusBadge(status) {
+            if (status === 'Active') return `<span class="ads-badge ads-badge-green">✅ Active</span>`;
+            if (status === 'Disabled' || status === 'Closed' || status === 'Pending Closure') return `<span class="ads-badge ads-badge-red">🔴 ${escHtml(status)}</span>`;
+            if (['UNSETTLED', 'Pending Review', 'Pending Settlement', 'Restricted'].includes(status)) return `<span class="ads-badge ads-badge-amber">⚠️ ${escHtml(status)}</span>`;
+            return `<span class="ads-badge ads-badge-gray">${escHtml(status || 'Unknown')}</span>`;
+        }
+
+        function adsVerificationBadge(status) {
+            const map = {
+                verified: ['ads-badge-green', '✓ Verified'],
+                not_verified: ['ads-badge-amber', 'Not Verified'],
+                pending: ['ads-badge-blue', 'Pending'],
+                revoked: ['ads-badge-red', 'Revoked']
+            };
+            const [cls, txt] = map[status] || ['ads-badge-gray', status || 'Unknown'];
+            return `<span class="ads-badge ${cls}">${escHtml(txt)}</span>`;
+        }
+
+        function updateAdsModeUI() {
+            const mode = document.getElementById('adsCheckMode')?.value || 'token_all';
+            const sharedWrap = document.getElementById('adsSharedTokenWrapper');
+            const hint = document.getElementById('adsModeHint');
+            const rawEl = inputElem || document.getElementById('rawInput');
+
+            if (sharedWrap) sharedWrap.classList.toggle('hidden', mode === 'token_all');
+
+            if (mode === 'token_all') {
+                if (hint) hint.textContent = currentLang === 'ar'
+                    ? 'ضع توكن واحد أو عدة توكنات في الصندوق بالأعلى (يدعم سطر لكل توكن أو صيغة name|token).'
+                    : 'Paste one or more Access Tokens above (one per line, or name|token).';
+                if (rawEl && currentTab === 'ADS') rawEl.placeholder = 'EAAB...\nEAAG...\nname|EAA...';
+            } else if (mode === 'ad_ids') {
+                if (hint) hint.textContent = currentLang === 'ar'
+                    ? 'ضع قائمة Ad Account IDs في الصندوق بالأعلى (مثل act_123456789 أو 123456789 أو id|token).'
+                    : 'Paste Ad Account IDs above (e.g. act_123456789, 123456789, or id|token).';
+                if (rawEl && currentTab === 'ADS') rawEl.placeholder = 'act_123456789012345\n987654321098765\n123456789012345|EAAB...';
+            } else {
+                if (hint) hint.textContent = currentLang === 'ar'
+                    ? 'ضع قائمة Business Manager IDs في الصندوق بالأعلى (مثل 123456789012345 أو bm_id|token).'
+                    : 'Paste Business Manager IDs above (e.g. 123456789012345 or bm_id|token).';
+                if (rawEl && currentTab === 'ADS') rawEl.placeholder = '123456789012345\n987654321098765|EAAB...';
+            }
+        }
+
+        function extractTokensFromInput() {
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value : '';
+            if (!raw.trim()) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+            const matches = raw.match(/EAA[A-Za-z0-9_-]{20,}/g) || [];
+            const unique = [...new Set(matches)];
+            if (!unique.length) {
+                return showToast(currentLang === 'ar' ? 'لم يتم العثور على أي توكنات بصيغة EAA...' : 'No EAA... tokens found', 'warning');
+            }
+            rawEl.value = unique.join('\n');
+            updateInputStats();
+            showToast(currentLang === 'ar' ? `تم استخراج ${unique.length} توكن فريد بنجاح!` : `Extracted ${unique.length} unique tokens!`, 'success');
+        }
+
+        // Core Graph API Fetch (credentials: 'omit' so CORS wildcard * works from standalone HTML)
+        async function metaGraphGet(url, timeoutMs = 20000) {
+            await AdsRateLimiter.wait();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { method: 'GET', credentials: 'omit', mode: 'cors', signal: controller.signal });
+                const text = await res.text();
+                let data = null;
+                try { data = JSON.parse(text); } catch (e) { }
+                if (data && data.error) {
+                    const code = data.error.code ? ` [${data.error.code}]` : '';
+                    throw new Error(`${data.error.message || 'Meta API Error'}${code}`);
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return data || {};
+            } catch (err) {
+                if (err.name === 'AbortError') throw new Error('Request timed out (20s)');
+                throw err;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function processMetaAdAccount(account, sourceLabel = '', tokenUsed = '', fallbackBiz = null) {
+            const ccy = account.currency || 'USD';
+            let balance = Number(account.balance) || 0;
+            if (META_SPECIAL_CCY.includes(ccy) && balance) balance = balance / 100;
+
+            const threshold = account.adspaymentcycle?.data?.[0]?.threshold_amount
+                ? adsCoverCurrency(account.adspaymentcycle.data[0].threshold_amount, ccy)
+                : 0;
+
+            const statusNum = Number(account.account_status);
+            const status = META_STATUS_MAP[statusNum] || `Unknown (${account.account_status ?? '?'})`;
+            const disableReasonCode = account.disable_reason;
+            const disableReason = disableReasonCode != null && disableReasonCode !== 0
+                ? (META_DISABLE_REASONS[disableReasonCode] || `Code ${disableReasonCode}`)
+                : '';
+
+            const primaryPM = account.funding_source_details?.display_string || 'No PM';
+            const tier = account.is_tier_restricted ? 'Restricted'
+                : account.is_tier_0 ? 'Tier 0'
+                : account.is_tier_0_full ? 'Tier 0 Full'
+                : account.is_tier_1 ? 'Tier 1'
+                : 'Tier 2+';
+
+            const bizName = account.business?.name || fallbackBiz?.name || (account.is_personal ? 'Personal' : 'Personal');
+            const bizId = account.business?.id || fallbackBiz?.id || '';
+
+            return {
+                id: String(account.account_id || (account.id || '').replace(/^act_/, '')),
+                name: account.name || 'Unknown',
+                statusNum,
+                status,
+                disableReason,
+                currency: ccy,
+                balance: adsCoverCurrency(balance, ccy),
+                threshold,
+                dailyLimit: Number(account.adtrust_dsl) || 0,
+                spendCap: adsCoverCurrency(account.spend_cap || 0, ccy),
+                totalSpending: 0,
+                periodSpending: 0,
+                ratio: Number(account.account_currency_ratio_to_usd) || 1,
+                primaryPM,
+                tier,
+                type: bizId ? 'Business' : (account.is_personal === false ? 'Business' : 'Personal'),
+                business: bizName,
+                businessId: bizId,
+                createdTime: account.created_time || '',
+                sourceLabel,
+                tokenUsed
+            };
+        }
+
+        function addAdsAccountUnique(accObj) {
+            if (!accObj || !accObj.id) return false;
+            if (adsState.seenAccountIds.has(accObj.id)) return false;
+            adsState.seenAccountIds.add(accObj.id);
+            adsState.accounts.push(accObj);
+            return true;
+        }
+
+        function addAdsBusinessUnique(bizObj) {
+            if (!bizObj || !bizObj.id) return false;
+            if (adsState.seenBizIds.has(bizObj.id)) return false;
+            adsState.seenBizIds.add(bizObj.id);
+            adsState.businesses.push(bizObj);
+            return true;
+        }
+
+        async function fetchAdAccountSpend(accountId, token, period) {
+            try {
+                // Use separate Graph API calls because unaliased duplicate insights fields are rejected
+                const [maxRes, perRes] = await Promise.all([
+                    metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/act_${accountId}?fields=${encodeURIComponent('insights.date_preset(maximum){spend}')}&access_token=${encodeURIComponent(token)}`).catch(() => null),
+                    period === 'maximum'
+                        ? Promise.resolve(null)
+                        : metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/act_${accountId}?fields=${encodeURIComponent(`insights.fields(spend).date_preset(${period})`)}&access_token=${encodeURIComponent(token)}`).catch(() => null)
+                ]);
+                const total = adsCoverCurrency(maxRes?.insights?.data?.[0]?.spend || 0, 'round');
+                const periodVal = period === 'maximum' ? total : adsCoverCurrency(perRes?.insights?.data?.[0]?.spend || 0, 'round');
+                return { total, periodVal };
+            } catch (e) {
+                return { total: 0, periodVal: 0 };
+            }
+        }
+
+        function parseTokenLine(line) {
+            const tokenMatch = line.match(/EAA[A-Za-z0-9_-]{20,}/);
+            if (!tokenMatch) return null;
+            const token = tokenMatch[0];
+            const label = line.replace(token, '').replace(/[|:;,\t]+/g, ' ').trim() || token.slice(0, 10) + '...';
+            return { token, label };
+        }
+
+        function parseIdAndTokenLine(line, sharedToken) {
+            const tokenMatch = line.match(/EAA[A-Za-z0-9_-]{20,}/);
+            const token = tokenMatch ? tokenMatch[0] : sharedToken;
+            const withoutToken = tokenMatch ? line.replace(tokenMatch[0], '') : line;
+            const idMatch = withoutToken.match(/(?:act_)?(\d{5,25})/);
+            if (!idMatch) return null;
+            return { id: idMatch[1], token };
+        }
+
+        function setAdsViewFilter(filter) {
+            adsState.filter = filter;
+            ['all', 'active', 'disabled', 'unsettled', 'business', 'errors'].forEach(f => {
+                const el = document.getElementById(`adsFilter-${f}`);
+                if (el) el.classList.toggle('ads-filter-active', f === filter);
+            });
+            renderAdsResults();
+        }
+
+        function renderAdsResults() {
+            const search = (document.getElementById('adsSearchInput')?.value || '').trim().toLowerCase();
+            const f = adsState.filter;
+
+            // Update counts
+            const activeCount = adsState.accounts.filter(a => a.status === 'Active').length;
+            const disabledCount = adsState.accounts.filter(a => ['Disabled', 'Closed', 'Pending Closure'].includes(a.status)).length;
+            const unsettledCount = adsState.accounts.filter(a => ['UNSETTLED', 'Pending Review', 'Pending Settlement', 'Restricted'].includes(a.status)).length;
+
+            document.getElementById('adsCountTotal').textContent = adsState.accounts.length;
+            document.getElementById('adsCountActive').textContent = activeCount;
+            document.getElementById('adsCountDisabled').textContent = disabledCount;
+            document.getElementById('adsCountUnsettled').textContent = unsettledCount;
+            document.getElementById('adsCountBiz').textContent = adsState.businesses.length;
+            document.getElementById('adsCountErrors').textContent = adsState.errors.length;
+
+            // Card visibility
+            document.getElementById('adsAccountsTableCard').classList.toggle('hidden', f === 'business' || f === 'errors');
+            document.getElementById('adsBusinessTableCard').classList.toggle('hidden', !(f === 'all' || f === 'business'));
+            document.getElementById('adsErrorsCard').classList.toggle('hidden', !(adsState.errors.length > 0 && (f === 'all' || f === 'errors')));
+
+            // Update sort arrows
+            ['status', 'name', 'balance', 'threshold', 'dailyLimit', 'totalSpending', 'periodSpending', 'createdTime'].forEach(k => {
+                const iconEl = document.getElementById(`sortIcon-${k}`);
+                if (iconEl) iconEl.textContent = adsState.sortKey === k ? (adsState.sortDir === 'asc' ? '▲' : '▼') : '';
+            });
+
+            renderAdsSmartAlerts();
+
+            // Filter Accounts
+            const filteredAccounts = adsState.accounts.filter(a => {
+                if (f === 'active' && a.status !== 'Active') return false;
+                if (f === 'disabled' && !['Disabled', 'Closed', 'Pending Closure'].includes(a.status)) return false;
+                if (f === 'unsettled' && !['UNSETTLED', 'Pending Review', 'Pending Settlement', 'Restricted'].includes(a.status)) return false;
+                if (search) {
+                    const hay = `${a.id} ${a.name} ${a.business} ${a.businessId} ${a.currency} ${a.status} ${a.primaryPM} ${a.disableReason}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (adsState.sortKey) {
+                const key = adsState.sortKey;
+                const mul = adsState.sortDir === 'asc' ? 1 : -1;
+                filteredAccounts.sort((a, b) => {
+                    const va = a[key], vb = b[key];
+                    if (typeof va === 'number' || typeof vb === 'number') {
+                        return ((Number(va) || 0) - (Number(vb) || 0)) * mul;
+                    }
+                    return String(va || '').localeCompare(String(vb || '')) * mul;
+                });
+            }
+
+            document.getElementById('adsAccTableCount').textContent = filteredAccounts.length;
+            const tbody = document.getElementById('adsAccountsTableBody');
+            if (tbody) {
+                if (!filteredAccounts.length) {
+                    tbody.innerHTML = `<tr><td colspan="15" class="text-center text-slate-500 py-8">${currentLang === 'ar' ? 'لا توجد حسابات مطابقة...' : 'No matching ad accounts...'}</td></tr>`;
+                } else {
+                    tbody.innerHTML = filteredAccounts.map((a, i) => `
+                        <tr>
+                            <td class="font-mono text-slate-500">${i + 1}</td>
+                            <td>
+                                ${adsStatusBadge(a.status)}
+                                ${a.disableReason ? `<div class="text-[10px] text-rose-300 mt-1">${escHtml(a.disableReason)}</div>` : ''}
+                            </td>
+                            <td class="font-mono text-violet-300 cursor-pointer hover:underline" onclick="copyTextDirect('${escHtml(a.id)}')" title="Click to copy">${escHtml(a.id)}</td>
+                            <td class="font-semibold text-slate-100 max-w-[180px] truncate cursor-pointer hover:text-amber-300" onclick="showAdsDetailsModal('${escHtml(a.id)}')" title="${escHtml(a.name)}">${escHtml(a.name)}</td>
+                            <td class="font-mono text-amber-300">${escHtml(a.currency)}</td>
+                            <td class="${a.balance > 0 ? 'text-rose-300' : 'text-emerald-300'}">${adsFormatMoney(a.balance, a.currency, a.ratio)}</td>
+                            <td class="text-slate-200">${adsFormatMoney(a.threshold, a.currency, a.ratio)}</td>
+                            <td class="text-blue-300">${adsFormatMoney(a.dailyLimit, a.currency, a.ratio)}</td>
+                            <td class="text-amber-200">${adsFormatMoney(a.totalSpending, a.currency, a.ratio)}</td>
+                            <td class="text-cyan-200">${adsFormatMoney(a.periodSpending, a.currency, a.ratio)}</td>
+                            <td class="text-[11px] max-w-[150px] truncate ${a.primaryPM === 'No PM' ? 'text-rose-400 font-bold' : 'text-emerald-300'}" title="${escHtml(a.primaryPM)}">${escHtml(a.primaryPM)}</td>
+                            <td><span class="ads-badge ${a.tier === 'Restricted' ? 'ads-badge-red' : 'ads-badge-blue'}">${escHtml(a.tier)}</span></td>
+                            <td>
+                                <span class="ads-badge ${a.type === 'Personal' ? 'ads-badge-gray' : 'ads-badge-gold'}">${escHtml(a.type)}</span>
+                                <div class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[150px]" title="${escHtml(a.business)}">${escHtml(a.business)}</div>
+                            </td>
+                            <td class="font-mono text-slate-400 whitespace-nowrap">
+                                ${escHtml(a.createdTime ? a.createdTime.slice(0, 10) : 'N/A')}
+                                <div class="text-[10px] text-slate-500">${escHtml(adsFormatAge(a.createdTime))}</div>
+                            </td>
+                            <td class="whitespace-nowrap">
+                                <button type="button" onclick="showAdsDetailsModal('${escHtml(a.id)}')" class="btn-tool bg-violet-900/30 hover:bg-violet-900/60 text-violet-200 px-2 py-1 text-[11px]" title="${currentLang === 'ar' ? 'تفاصيل' : 'Details'}">🔍</button>
+                                <button type="button" onclick="refreshSingleAdAccount('${escHtml(a.id)}')" class="btn-tool bg-amber-900/30 hover:bg-amber-900/60 text-amber-200 px-2 py-1 text-[11px]" title="${currentLang === 'ar' ? 'تحديث' : 'Refresh'}">↻</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            // Filter Businesses
+            const filteredBiz = adsState.businesses.filter(b => {
+                if (search) {
+                    const hay = `${b.id} ${b.name} ${b.verification_status} ${b.statusText}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('adsBizTableCount').textContent = filteredBiz.length;
+            const bizBody = document.getElementById('adsBusinessTableBody');
+            if (bizBody) {
+                if (!filteredBiz.length) {
+                    bizBody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-500 py-6">${currentLang === 'ar' ? 'لا توجد بيانات بيزنس مانجر بعد...' : 'No business manager data yet...'}</td></tr>`;
+                } else {
+                    bizBody.innerHTML = filteredBiz.map((b, i) => `
+                        <tr>
+                            <td class="font-mono text-slate-500">${i + 1}</td>
+                            <td><span class="ads-badge ${b.isDisabled ? 'ads-badge-red' : 'ads-badge-green'}">${b.isDisabled ? '🔴 Disabled / Integrity' : '✅ Active'}</span></td>
+                            <td>${adsVerificationBadge(b.verification_status)}</td>
+                            <td class="font-mono text-indigo-300 cursor-pointer hover:underline" onclick="copyTextDirect('${escHtml(b.id)}')" title="Click to copy">${escHtml(b.id)}</td>
+                            <td class="font-semibold text-slate-100">${escHtml(b.name)}</td>
+                            <td class="font-mono text-xs whitespace-nowrap">
+                                <span class="text-emerald-300 font-bold">✅ ${b.activeAccs}</span> /
+                                <span class="text-rose-300 font-bold">🔴 ${b.disabledAccs}</span> /
+                                <span class="text-amber-300 font-bold">⚠️ ${b.unsettledAccs}</span>
+                                <span class="text-slate-500">(${b.totalAccs})</span>
+                            </td>
+                            <td class="font-mono text-slate-200">${b.usersCount}</td>
+                            <td><span class="ads-badge ${b.canUseCredit ? 'ads-badge-green' : 'ads-badge-gray'}">${b.canUseCredit ? '✓ Yes' : 'No'}</span></td>
+                            <td class="font-mono text-slate-400 whitespace-nowrap">${escHtml(b.created_time ? b.created_time.slice(0, 10) : 'N/A')}</td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            // Errors textarea
+            const errBox = document.getElementById('outputAdsErrors');
+            if (errBox) errBox.value = adsState.errors.join('\n');
+        }
+
+        async function copyTextDirect(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(currentLang === 'ar' ? `تم النسخ: ${text}` : `Copied: ${text}`, 'success');
+            } catch (e) {
+                showToast(currentLang === 'ar' ? 'تعذر النسخ التلقائي' : 'Copy failed', 'warning');
+            }
+        }
+
+        async function startAdsCheck() {
+            const rawEl = inputElem || document.getElementById('rawInput');
+            const raw = rawEl ? rawEl.value.trim() : '';
+            if (!raw) return showToast(DICTIONARY[currentLang].emptyAlert, 'warning');
+
+            const mode = document.getElementById('adsCheckMode')?.value || 'token_all';
+            const sharedToken = (document.getElementById('adsSharedToken')?.value || '').trim();
+            const includeBiz = document.getElementById('adsIncludeBiz')?.checked ?? true;
+            const includeAccounts = document.getElementById('adsIncludeAccounts')?.checked ?? true;
+            const fetchSpend = document.getElementById('adsFetchSpend')?.checked ?? true;
+            const fetchAllPages = document.getElementById('adsFetchAllPages')?.checked ?? true;
+            const spendPeriod = document.getElementById('adsSpendPeriod')?.value || 'today';
+            const concurrency = Math.max(1, Math.min(5, parseInt(document.getElementById('adsConcurrency')?.value || '3', 10)));
+
+            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+
+            // Reset state
+            adsState.accounts = [];
+            adsState.businesses = [];
+            adsState.errors = [];
+            adsState.seenAccountIds.clear();
+            adsState.seenBizIds.clear();
+            activeCheckAborted = false;
+            renderAdsResults();
+
+            const btn = document.getElementById('actionBtn');
+            const stopBtn = document.getElementById('stopCheckBtn');
+            btn.disabled = true;
+            btn.innerHTML = DICTIONARY[currentLang].checking;
+            if (stopBtn) { stopBtn.classList.remove('hidden'); stopBtn.disabled = false; }
+
+            const accFields = 'account_id,name,account_status,disable_reason,currency,balance,account_currency_ratio_to_usd,adtrust_dsl,spend_cap,business,adspaymentcycle,funding_source_details,created_time,is_personal,is_new_advertiser,is_tier_0,is_tier_1,is_tier_0_full,is_tier_restricted';
+            const bizFields = `id,name,created_time,verification_status,permitted_roles,timezone_id,link,business_status,can_use_extended_credit,is_disabled_for_integrity_reasons,primary_page{name,id},business_users{active_status,id,role},owned_ad_accounts.limit(100){${accFields}}`;
+
+            try {
+                if (mode === 'token_all') {
+                    const tokens = lines.map(parseTokenLine).filter(Boolean);
+                    if (!tokens.length) {
+                        showToast(currentLang === 'ar' ? 'لم يتم العثور على أي توكن صالح (EAA...) في الإدخال!' : 'No valid EAA... tokens found!', 'error');
+                        return;
+                    }
+                    let done = 0;
+                    setProgress(0, tokens.length, currentLang === 'ar' ? 'بدء فحص التوكنات...' : 'Starting token check...');
+
+                    for (const item of tokens) {
+                        if (activeCheckAborted) break;
+                        const { token, label } = item;
+                        try {
+                            // 1. Validate token via /me
+                            const me = await metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/me?fields=id,name&access_token=${encodeURIComponent(token)}`);
+                            const ownerLabel = me.name ? `${me.name} (${me.id})` : label;
+
+                            // 2. Fetch Businesses + owned_ad_accounts
+                            if (includeBiz && !activeCheckAborted) {
+                                let after = null;
+                                let pageCount = 0;
+                                const maxPages = fetchAllPages ? 15 : 1;
+                                while (pageCount < maxPages && !activeCheckAborted) {
+                                    let url = `https://graph.facebook.com/${META_GRAPH_VERSION}/me/businesses?fields=${encodeURIComponent(bizFields)}&limit=10&access_token=${encodeURIComponent(token)}`;
+                                    if (after) url += `&after=${encodeURIComponent(after)}`;
+                                    const bizRes = await metaGraphGet(url).catch(err => {
+                                        adsState.errors.push(`[BM][${ownerLabel}] ${err.message}`);
+                                        return null;
+                                    });
+                                    if (!bizRes) break;
+                                    const list = bizRes.data || [];
+                                    for (const biz of list) {
+                                        let owned = biz.owned_ad_accounts?.data || [];
+                                        if (!owned.length && includeAccounts) {
+                                            const ownedRes = await metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/${biz.id}/owned_ad_accounts?fields=${encodeURIComponent(accFields)}&limit=100&access_token=${encodeURIComponent(token)}`).catch(() => null);
+                                            if (ownedRes?.data) owned = ownedRes.data;
+                                        }
+                                        let activeAccs = 0, disabledAccs = 0, unsettledAccs = 0;
+                                        owned.forEach(rawAcc => {
+                                            const processed = processMetaAdAccount(rawAcc, ownerLabel, token, { id: biz.id, name: biz.name });
+                                            if (processed.status === 'Active') activeAccs++;
+                                            else if (['Disabled', 'Closed', 'Pending Closure'].includes(processed.status)) disabledAccs++;
+                                            else unsettledAccs++;
+                                            if (includeAccounts) addAdsAccountUnique(processed);
+                                        });
+                                        const isDisabled = !!biz.is_disabled_for_integrity_reasons || String(biz.business_status || '').toLowerCase().includes('disabled');
+                                        addAdsBusinessUnique({
+                                            id: biz.id,
+                                            name: biz.name || 'Unknown BM',
+                                            verification_status: biz.verification_status || 'not_verified',
+                                            isDisabled,
+                                            statusText: isDisabled ? 'Disabled' : 'Active',
+                                            canUseCredit: !!biz.can_use_extended_credit,
+                                            usersCount: (biz.business_users?.data || []).length,
+                                            totalAccs: owned.length,
+                                            activeAccs,
+                                            disabledAccs,
+                                            unsettledAccs,
+                                            created_time: biz.created_time || ''
+                                        });
+                                    }
+                                    after = bizRes.paging?.cursors?.after || null;
+                                    pageCount++;
+                                    if (!after || !bizRes.paging?.next) break;
+                                }
+                            }
+
+                            // 3. Fetch Personal / All Accessible Ad Accounts via /me/adaccounts
+                            if (includeAccounts && !activeCheckAborted) {
+                                let after = null;
+                                let pageCount = 0;
+                                const maxPages = fetchAllPages ? 20 : 1;
+                                while (pageCount < maxPages && !activeCheckAborted) {
+                                    let url = `https://graph.facebook.com/${META_GRAPH_VERSION}/me/adaccounts?fields=${encodeURIComponent(accFields)}&limit=50&access_token=${encodeURIComponent(token)}`;
+                                    if (after) url += `&after=${encodeURIComponent(after)}`;
+                                    const accRes = await metaGraphGet(url).catch(err => {
+                                        adsState.errors.push(`[ACCOUNTS][${ownerLabel}] ${err.message}`);
+                                        return null;
+                                    });
+                                    if (!accRes) break;
+                                    (accRes.data || []).forEach(rawAcc => {
+                                        addAdsAccountUnique(processMetaAdAccount(rawAcc, ownerLabel, token));
+                                    });
+                                    after = accRes.paging?.cursors?.after || null;
+                                    pageCount++;
+                                    if (!after || !accRes.paging?.next) break;
+                                }
+                            }
+                        } catch (err) {
+                            adsState.errors.push(`[TOKEN][${label}] ${err.message}`);
+                        }
+                        done++;
+                        renderAdsResults();
+                        setProgress(done, tokens.length, currentLang === 'ar'
+                            ? `تم فحص ${done}/${tokens.length} توكن | حسابات: ${adsState.accounts.length} | بيزنس: ${adsState.businesses.length}`
+                            : `Checked ${done}/${tokens.length} tokens | Accounts: ${adsState.accounts.length} | BMs: ${adsState.businesses.length}`);
+                    }
+                } else if (mode === 'ad_ids') {
+                    const targets = lines.map(l => parseIdAndTokenLine(l, sharedToken)).filter(Boolean);
+                    if (!targets.length) {
+                        showToast(currentLang === 'ar' ? 'لم يتم العثور على أي Ad Account IDs صالحة!' : 'No valid Ad Account IDs found!', 'error');
+                        return;
+                    }
+                    let idx = 0, done = 0;
+                    setProgress(0, targets.length, currentLang === 'ar' ? 'فحص الحسابات الإعلانية...' : 'Checking Ad Accounts...');
+                    async function accWorker() {
+                        while (idx < targets.length && !activeCheckAborted) {
+                            const t = targets[idx++];
+                            if (!t.token) {
+                                adsState.errors.push(`[act_${t.id}] Missing Access Token`);
+                            } else {
+                                try {
+                                    const rawAcc = await metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/act_${t.id}?fields=${encodeURIComponent(accFields)}&access_token=${encodeURIComponent(t.token)}`);
+                                    addAdsAccountUnique(processMetaAdAccount(rawAcc, `act_${t.id}`, t.token));
+                                } catch (err) {
+                                    adsState.errors.push(`[act_${t.id}] ${err.message}`);
+                                }
+                            }
+                            done++;
+                            renderAdsResults();
+                            setProgress(done, targets.length, currentLang === 'ar' ? `حسابات: ${adsState.accounts.length} | أخطاء: ${adsState.errors.length}` : `Accounts: ${adsState.accounts.length} | Errors: ${adsState.errors.length}`);
+                        }
+                    }
+                    await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, () => accWorker()));
+                } else if (mode === 'bm_ids') {
+                    const targets = lines.map(l => parseIdAndTokenLine(l, sharedToken)).filter(Boolean);
+                    if (!targets.length) {
+                        showToast(currentLang === 'ar' ? 'لم يتم العثور على أي Business IDs صالحة!' : 'No valid Business IDs found!', 'error');
+                        return;
+                    }
+                    let idx = 0, done = 0;
+                    setProgress(0, targets.length, currentLang === 'ar' ? 'فحص البيزنس مانجر...' : 'Checking Business Managers...');
+                    async function bmWorker() {
+                        while (idx < targets.length && !activeCheckAborted) {
+                            const t = targets[idx++];
+                            if (!t.token) {
+                                adsState.errors.push(`[BM:${t.id}] Missing Access Token`);
+                            } else {
+                                try {
+                                    const biz = await metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/${t.id}?fields=${encodeURIComponent(bizFields)}&access_token=${encodeURIComponent(t.token)}`);
+                                    let owned = biz.owned_ad_accounts?.data || [];
+                                    if (!owned.length && includeAccounts) {
+                                        const ownedRes = await metaGraphGet(`https://graph.facebook.com/${META_GRAPH_VERSION}/${t.id}/owned_ad_accounts?fields=${encodeURIComponent(accFields)}&limit=100&access_token=${encodeURIComponent(t.token)}`).catch(() => null);
+                                        if (ownedRes?.data) owned = ownedRes.data;
+                                    }
+                                    let activeAccs = 0, disabledAccs = 0, unsettledAccs = 0;
+                                    owned.forEach(rawAcc => {
+                                        const processed = processMetaAdAccount(rawAcc, `BM:${t.id}`, t.token, { id: biz.id, name: biz.name });
+                                        if (processed.status === 'Active') activeAccs++;
+                                        else if (['Disabled', 'Closed', 'Pending Closure'].includes(processed.status)) disabledAccs++;
+                                        else unsettledAccs++;
+                                        if (includeAccounts) addAdsAccountUnique(processed);
+                                    });
+                                    const isDisabled = !!biz.is_disabled_for_integrity_reasons || String(biz.business_status || '').toLowerCase().includes('disabled');
+                                    addAdsBusinessUnique({
+                                        id: biz.id,
+                                        name: biz.name || 'Unknown BM',
+                                        verification_status: biz.verification_status || 'not_verified',
+                                        isDisabled,
+                                        statusText: isDisabled ? 'Disabled' : 'Active',
+                                        canUseCredit: !!biz.can_use_extended_credit,
+                                        usersCount: (biz.business_users?.data || []).length,
+                                        totalAccs: owned.length,
+                                        activeAccs,
+                                        disabledAccs,
+                                        unsettledAccs,
+                                        created_time: biz.created_time || ''
+                                    });
+                                } catch (err) {
+                                    adsState.errors.push(`[BM:${t.id}] ${err.message}`);
+                                }
+                            }
+                            done++;
+                            renderAdsResults();
+                            setProgress(done, targets.length, currentLang === 'ar' ? `بيزنس: ${adsState.businesses.length} | حسابات: ${adsState.accounts.length}` : `BMs: ${adsState.businesses.length} | Accounts: ${adsState.accounts.length}`);
+                        }
+                    }
+                    await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, () => bmWorker()));
+                }
+
+                // 4. Optional Spend Fetching with Concurrency Control
+                if (fetchSpend && adsState.accounts.length > 0 && !activeCheckAborted) {
+                    let sIdx = 0, sDone = 0;
+                    const accs = adsState.accounts.filter(a => a.tokenUsed);
+                    setProgress(0, accs.length, currentLang === 'ar' ? 'جارٍ جلب بيانات الإنفاق (Spend)...' : 'Fetching spending data...');
+                    async function spendWorker() {
+                        while (sIdx < accs.length && !activeCheckAborted) {
+                            const acc = accs[sIdx++];
+                            const sp = await fetchAdAccountSpend(acc.id, acc.tokenUsed, spendPeriod);
+                            acc.totalSpending = sp.total;
+                            acc.periodSpending = sp.periodVal;
+                            sDone++;
+                            setProgress(sDone, accs.length, currentLang === 'ar' ? `جلب الإنفاق: ${sDone}/${accs.length}` : `Spend: ${sDone}/${accs.length}`);
+                        }
+                    }
+                    await Promise.all(Array.from({ length: Math.min(concurrency, accs.length) }, () => spendWorker()));
+                    renderAdsResults();
+                }
+
+                showToast(
+                    currentLang === 'ar'
+                        ? `${activeCheckAborted ? 'تم الإيقاف' : 'اكتمل فحص الإعلانات'}: ${adsState.accounts.length} حساب | ${adsState.businesses.length} بيزنس | ${adsState.errors.length} خطأ`
+                        : `${activeCheckAborted ? 'Stopped' : 'Ads check done'}: ${adsState.accounts.length} accounts | ${adsState.businesses.length} BMs | ${adsState.errors.length} errors`,
+                    activeCheckAborted ? 'warning' : 'success'
+                );
+            } finally {
+                saveAdsResultsCache();
+                renderAdsResults();
+                btn.disabled = false;
+                btn.innerHTML = DICTIONARY[currentLang].btnAds;
+                if (stopBtn) stopBtn.classList.add('hidden');
+            }
+        }
+
+        async function copyActiveAdsReport() {
+            if (!adsState.accounts.length && !adsState.businesses.length) {
+                return showToast(currentLang === 'ar' ? 'لا توجد نتائج لنسخها!' : 'No results to copy!', 'warning');
+            }
+            const lines = [];
+            if (adsState.businesses.length) {
+                lines.push('=== BUSINESS MANAGERS ===');
+                adsState.businesses.forEach(b => {
+                    lines.push(`${b.id} | ${b.name} | ${b.statusText} | ${b.verification_status} | Owned: ${b.totalAccs} (Active:${b.activeAccs}, Disabled:${b.disabledAccs})`);
+                });
+                lines.push('');
+            }
+            if (adsState.accounts.length) {
+                lines.push('=== AD ACCOUNTS ===');
+                adsState.accounts.forEach(a => {
+                    lines.push(`${a.id} | ${a.name} | ${a.status}${a.disableReason ? ' (' + a.disableReason + ')' : ''} | ${a.balance} ${a.currency} | Spend: ${a.totalSpending} | PM: ${a.primaryPM} | ${a.business}`);
+                });
+            }
+            await copyTextDirect(lines.join('\n'));
+        }
+
+        function exportAdsToCSV() {
+            if (!adsState.accounts.length) {
+                return showToast(currentLang === 'ar' ? 'لا توجد حسابات إعلانية للتصدير!' : 'No ad accounts to export!', 'warning');
+            }
+            const headers = ['ID', 'Name', 'Status', 'Disable Reason', 'Currency', 'Balance', 'Threshold', 'Daily Limit', 'Spend Cap', 'Total Spend', 'Period Spend', 'Primary PM', 'Tier', 'Type', 'Business', 'Business ID', 'Created Time'];
+            const rows = adsState.accounts.map(a => [
+                a.id, a.name, a.status, a.disableReason, a.currency, a.balance, a.threshold,
+                a.dailyLimit, a.spendCap, a.totalSpending, a.periodSpending, a.primaryPM,
+                a.tier, a.type, a.business, a.businessId, a.createdTime
+            ]);
+            const csv = [headers, ...rows]
+                .map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(','))
+                .join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AccountVault_AdsReport_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(currentLang === 'ar' ? 'تم تصدير ملف CSV بنجاح' : 'CSV exported', 'success');
+        }
+
+        function exportAdsToExcel() {
+            if (!adsState.accounts.length && !adsState.businesses.length) {
+                return showToast(currentLang === 'ar' ? 'لا توجد بيانات للتصدير!' : 'No data to export!', 'warning');
+            }
+            const wb = XLSX.utils.book_new();
+            if (adsState.accounts.length) {
+                const accRows = [
+                    ['Account ID', 'Name', 'Status', 'Disable Reason', 'Currency', 'Balance', 'Threshold', 'Daily Limit', 'Spend Cap', 'Total Spend', 'Period Spend', 'Primary PM', 'Tier', 'Type', 'Business', 'Business ID', 'Created'],
+                    ...adsState.accounts.map(a => [
+                        a.id, a.name, a.status, a.disableReason, a.currency, a.balance, a.threshold,
+                        a.dailyLimit, a.spendCap, a.totalSpending, a.periodSpending, a.primaryPM,
+                        a.tier, a.type, a.business, a.businessId, a.createdTime
+                    ])
+                ];
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(accRows), 'Ad Accounts');
+            }
+            if (adsState.businesses.length) {
+                const bizRows = [
+                    ['Business ID', 'Name', 'Status', 'Verification', 'Total Accounts', 'Active', 'Disabled', 'Unsettled', 'Users', 'Credit Line', 'Created'],
+                    ...adsState.businesses.map(b => [
+                        b.id, b.name, b.statusText, b.verification_status, b.totalAccs, b.activeAccs,
+                        b.disabledAccs, b.unsettledAccs, b.usersCount, b.canUseCredit ? 'Yes' : 'No', b.created_time
+                    ])
+                ];
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(bizRows), 'Business Managers');
+            }
+            XLSX.writeFile(wb, `AccountVault_Ads_BM_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast(currentLang === 'ar' ? 'تم تصدير تقرير Excel بنجاح!' : 'Excel report exported!', 'success');
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -1815,6 +3231,22 @@
             URL.revokeObjectURL(a.href);
             showToast(currentLang === 'ar' ? `تم تحميل الملف ${filename}` : `Downloaded ${filename}`, 'success');
         }
+
+        // Load cached Ads/BM scan results & bind keyboard shortcuts
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdsResultsCache();
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAdsDetailsModal();
+                } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    const btn = document.getElementById('actionBtn');
+                    if (btn && !btn.disabled) {
+                        e.preventDefault();
+                        handleAction();
+                    }
+                }
+            });
+        });
     </script>
 </body>
 
